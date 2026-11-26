@@ -1,4 +1,5 @@
 import { Keyboard, Lightbulb, Monitor, Rocket, ShieldCheck, Sparkles, Sprout } from "lucide-react";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { Card, CardHeader, Kbd, PageHeader } from "../../components/ui";
 import { usePreferences } from "../../context/Preferences";
 import { cn } from "../../lib/utils";
@@ -10,9 +11,9 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", checked ? "bg-accent" : "bg-line")}
+      className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", checked ? "bg-accent" : "bg-fg/25")}
     >
-      <span className={cn("absolute top-0.5 size-4 rounded-full bg-fg transition-all", checked ? "left-[18px]" : "left-0.5")} />
+      <span className={cn("absolute top-0.5 size-4 rounded-full bg-card transition-all", checked ? "left-[18px]" : "left-0.5")} />
     </button>
   );
 }
@@ -25,7 +26,8 @@ const SHORTCUTS = [
 ] as const;
 
 export default function SettingsPage() {
-  const { reducedMotion, setReducedMotion, sidebarCollapsed, setSidebarCollapsed, guided, setLevel } = usePreferences();
+  const { reducedMotion, setReducedMotion, sidebarCollapsed, setSidebarCollapsed, guided, setLevel, theme, resolvedTheme } =
+    usePreferences();
   const resetHelp = () => {
     Object.keys(localStorage)
       .filter((key) => key.startsWith("devlab.help."))
@@ -34,7 +36,7 @@ export default function SettingsPage() {
   };
   return (
     <>
-      <PageHeader eyebrow="Personal" title="Paramètres" description="Préférences d'affichage, enregistrées dans ce navigateur." />
+      <PageHeader eyebrow="Personnel" title="Paramètres" description="Préférences d'affichage, enregistrées dans ce navigateur." />
       <div className="grid max-w-4xl gap-5">
         <Card>
           <CardHeader title="Mode d'affichage" icon={Lightbulb} subtitle="Les exercices et outils sont les mêmes dans les deux modes" />
@@ -50,7 +52,7 @@ export default function SettingsPage() {
                   onClick={() => setLevel(value)}
                   aria-pressed={active}
                   className={cn(
-                    "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors",
+                    "flex items-start gap-3 rounded-[4px] border p-4 text-left transition-colors",
                     active ? "border-accent/60 bg-accent/5" : "border-line hover:border-faint/60",
                   )}
                 >
@@ -70,6 +72,16 @@ export default function SettingsPage() {
               </button>
             </div>
           )}
+        </Card>
+        <Card>
+          <CardHeader title="Thème" subtitle="Papier pour lire, Nuit pour travailler tard" />
+          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+            <p className="text-[14px] text-muted">
+              Actuellement : <span className="text-fg">{resolvedTheme === "dark" ? "Nuit" : "Papier"}</span>
+              {theme === "system" && " (suit le réglage du système)"}
+            </p>
+            <ThemeToggle />
+          </div>
         </Card>
         <Card>
           <CardHeader title="Affichage" icon={Monitor} />

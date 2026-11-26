@@ -1,43 +1,29 @@
 import { motion } from "framer-motion";
-import {
-  Activity as ActivityIcon,
-  ArrowRight,
-  Award,
-  CircleCheck,
-  CircleX,
-  Clock,
-  FlagTriangleRight,
-  FlaskConical,
-  ListChecks,
-  RefreshCw,
-  Server,
-  Target,
-  Workflow,
-  type LucideIcon,
-} from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, RefreshCw } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ActivityList } from "../../components/ActivityList";
+import { Atlas, AtlasLegend } from "../../components/Atlas";
+import { PageHelp, Term } from "../../components/Guidance";
 import {
   AnimatedNumber,
-  Badge,
   Button,
-  Card,
-  CardHeader,
+  EASE_INK,
   EmptyState,
   ErrorBox,
   ProgressBar,
+  RevealText,
+  Section,
   Skeleton,
   StatusDot,
-  stagger,
 } from "../../components/ui";
-import { PageHelp, Term } from "../../components/Guidance";
 import { usePreferences } from "../../context/Preferences";
 import { useToast } from "../../context/Toast";
 import { api } from "../../lib/api";
+import { atlasSummary } from "../../lib/atlas";
 import type { Dashboard } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
-import { formatMs, timeAgo } from "../../lib/utils";
+import { cn, formatMs, timeAgo } from "../../lib/utils";
 import { DevSecOpsLoop } from "./DevSecOpsLoop";
 import { TasksCard } from "./TasksCard";
 
@@ -46,9 +32,14 @@ const STATUS_LABEL = { todo: "À faire", in_progress: "En cours", done: "Termin�
 export function DashboardPage() {
   const { data, error, loading, reload } = useApi<Dashboard>("/api/dashboard");
   const notify = useToast();
+  const { guided } = usePreferences();
   const [checking, setChecking] = useState(false);
   const [showLoop, setShowLoop] = useState(false);
-  const { guided } = usePreferences();
+
+  const statuses = useMemo(
+    () => Object.fromEntries((data?.summary.exercises ?? []).map((e) => [e.slug, e.status])),
+    [data],
+  );
 
   const runMonitoring = async () => {
     setChecking(true);
@@ -67,357 +58,253 @@ export function DashboardPage() {
   if (!data) return null;
 
   const { summary } = data;
-  const nextExercise = summary.exercises.find((e) => e.status !== "done");
-  const earnedBadges = summary.badges.filter((b) => b.earned);
-  const acquiredSkills = summary.skills.filter((s) => s.percent > 0).sort((a, b) => b.percent - a.percent);
+  const next = summary.exercises.find((e) => e.status !== "done");
+  const atlas = atlasSummary(statuses);
 
   return (
-    <motion.div variants={stagger.container} initial="hidden" animate="show" className="space-y-5">
-      <PageHelp id="dashboard" title="Bienvenue ! Ici, c'est votre tableau de bord.">
-        Il résume où vous en êtes. Le plus simple : cliquez sur le bouton vert <strong>Continuer</strong>, il vous
-        emmène directement à l'exercice à faire. Les mots soulignés en pointillés s'expliquent quand on passe la souris
-        dessus, par exemple <Term>API</Term>.
+    <div className="space-y-14">
+      <PageHelp id="dashboard" title="Votre espace de travail">
+        Le grand bloc du haut vous dit <strong>où reprendre</strong> : un clic sur le bouton vert et vous êtes dans
+        l'exercice. Les mots soulignés en pointillés s'expliquent au survol, par exemple <Term>API</Term>.
       </PageHelp>
-      {/* En-tête + niveau */}
-      <motion.div variants={stagger.item} className="grid gap-5 lg:grid-cols-[1fr_340px]">
-        <Card className="relative overflow-hidden p-6">
-          <div className="grid-bg absolute inset-0 opacity-60" aria-hidden />
-          <div className="relative">
-            <p className="label-xs">Module en cours · {data.module.title}</p>
-            {guided ? (
-              <>
-                <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-                  {summary.done === 0 && summary.inProgress === 0 ? "Prêt à commencer ?" : "Content de vous revoir !"}
-                </h1>
-                <p className="mt-1.5 max-w-xl text-sm text-muted">
-                  {nextExercise
-                    ? `Votre prochaine étape : l'exercice ${nextExercise.number}, « ${nextExercise.title} ». Un exercice à la fois, à votre rythme.`
-                    : "Tous les exercices disponibles sont terminés. Bravo !"}
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-                  Cockpit <span className="text-accent">DevSecOps</span>
-                </h1>
-                <p className="mt-1.5 max-w-xl text-sm text-muted">
-                  Toutes les valeurs ci-dessous sont calculées à partir de vos actions réelles : cases cochées, contrôles
-                  exécutés, journal IA. Rien n'est simulé.
-                </p>
-              </>
-            )}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              {nextExercise && (
-                <Link to={`/exercises/${nextExercise.slug}`}>
+
+      {/* ------------------------------------------------ Reprendre */}
+      <section className="grid gap-10 lg:grid-cols-12" aria-labelledby="resume-heading">
+        <div className="lg:col-span-8">
+          <p className="label-xs">{next ? "Reprendre où vous en étiez" : "Module terminé"}</p>
+          {next ? (
+            <>
+              <h1 id="resume-heading" className="mt-4">
+                <span className="block font-mono text-[13px] text-signal">EX—{String(next.number).padStart(2, "0")}</span>
+                <RevealText text={next.title} className="display mt-2 block text-[48px] sm:text-[64px]" />
+              </h1>
+              <div className="mt-6 flex max-w-lg items-center gap-4">
+                <ProgressBar value={next.percent} label={`Progression de l'exercice ${next.number}`} />
+                <span className="num shrink-0 font-mono text-[12px] text-muted">
+                  {next.checked}/{next.total} étapes
+                </span>
+              </div>
+              <motion.div
+                className="mt-8 flex flex-wrap items-center gap-4"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.35, duration: 0.5, ease: EASE_INK }}
+              >
+                <Link to={`/exercises/${next.slug}`}>
                   <Button variant="primary" icon={ArrowRight}>
-                    {guided ? "Continuer" : `Continuer : Ex${nextExercise.number} ${nextExercise.title}`}
+                    {next.status === "todo" ? "Commencer" : "Continuer"}
                   </Button>
                 </Link>
-              )}
-              {!guided && (
-                <Link to="/playground">
-                  <Button>Ouvrir l'API Playground</Button>
+                <Link
+                  to={`/exercises/${next.slug}?tab=indices`}
+                  className="text-[14px] text-muted underline-offset-4 hover:text-fg hover:underline"
+                >
+                  Je suis bloqué
                 </Link>
-              )}
-            </div>
-            <div className="mt-6 max-w-md">
-              <div className="mb-1.5 flex justify-between text-xs">
-                <span className="text-muted">Progression du module</span>
-                <span className="num font-mono text-fg">{data.module.percent}%</span>
-              </div>
-              <ProgressBar value={data.module.percent} height="h-2" />
-            </div>
-          </div>
-        </Card>
+              </motion.div>
+            </>
+          ) : (
+            <h1 id="resume-heading" className="display mt-4 text-[48px]">
+              Tous les exercices disponibles sont validés.
+            </h1>
+          )}
+        </div>
 
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <p className="label-xs">Niveau</p>
-            <Link to="/progress" className="text-xs text-muted hover:text-fg">
-              Détails →
-            </Link>
-          </div>
-          <div className="mt-3 flex items-end gap-3">
-            <span className="font-mono text-5xl font-semibold leading-none text-accent">
-              <AnimatedNumber value={summary.level.level} />
-            </span>
-            <span className="pb-1 text-sm text-muted">
-              <AnimatedNumber value={summary.level.xp} /> XP
-            </span>
-          </div>
-          <ProgressBar value={summary.level.percent} tone="violet" className="mt-4" />
-          <p className="mt-1.5 text-xs text-faint num">
-            {summary.level.nextLevel - summary.level.xp} XP avant le niveau {summary.level.level + 1}
+        <aside
+          className="border-t border-line pt-5 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+          aria-label="Votre niveau"
+        >
+          <p className="label-xs">Niveau</p>
+          <p className="display mt-2 text-[72px] leading-none">
+            <AnimatedNumber value={summary.level.level} />
           </p>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {earnedBadges.length === 0 ? (
-              <p className="text-xs text-faint">Aucun badge pour l'instant — ils se gagnent par des actions réelles.</p>
-            ) : (
-              earnedBadges.map((b) => (
-                <Badge key={b.key} tone="violet">
-                  <Award className="size-3" />
-                  {b.label}
-                </Badge>
-              ))
+          <ProgressBar value={summary.level.percent} tone="violet" className="mt-4" label="Progression vers le niveau suivant" />
+          <p className="num mt-2 font-mono text-[12px] text-muted">
+            {summary.level.xp} XP · encore {summary.level.nextLevel - summary.level.xp} pour le niveau {summary.level.level + 1}
+          </p>
+          <dl className="mt-6 grid grid-cols-2 gap-y-4 text-[13px]">
+            <div>
+              <dt className="text-faint">Exercices terminés</dt>
+              <dd className="num serif text-[26px]">
+                {summary.done}
+                <span className="text-[16px] text-faint">/{summary.total}</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-faint">Notions acquises</dt>
+              <dd className="num serif text-[26px]">
+                {atlas.acquired}
+                <span className="text-[16px] text-faint">/{atlas.total}</span>
+              </dd>
+            </div>
+            {!guided && (
+              <>
+                <div>
+                  <dt className="text-faint">Contrôles réussis</dt>
+                  <dd className="num serif text-[26px] text-accent">{summary.tests.passed}</dd>
+                </div>
+                <div>
+                  <dt className="text-faint">Contrôles échoués</dt>
+                  <dd className="num serif text-[26px] text-danger">{summary.tests.failed}</dd>
+                </div>
+              </>
             )}
-          </div>
-        </Card>
-      </motion.div>
+          </dl>
+          <Link to="/progress" className="mt-5 inline-block text-[13px] text-muted underline-offset-4 hover:text-fg hover:underline">
+            Détail de la progression →
+          </Link>
+        </aside>
+      </section>
 
-      {/* KPI */}
-      <motion.div variants={stagger.item} className={guided ? "grid grid-cols-2 gap-4" : "grid grid-cols-2 gap-4 lg:grid-cols-4"}>
-        <Kpi icon={CircleCheck} label="Exercices terminés" value={summary.done} suffix={` / ${summary.total}`} tone="text-accent" />
-        <Kpi icon={ListChecks} label="Exercices en cours" value={summary.inProgress} tone="text-info" />
-        {!guided && (
-          <>
-        <Kpi icon={FlaskConical} label="Contrôles réussis" value={summary.tests.passed} tone="text-accent" hint="Résultats réels enregistrés" />
-        <Kpi icon={CircleX} label="Contrôles échoués" value={summary.tests.failed} tone="text-danger" hint="Résultats réels enregistrés" />
-          </>
-        )}
-      </motion.div>
+      {/* ------------------------------------------------ Atlas */}
+      <Section label="Fig. 01 — Atlas des notions" title="Ce que vous savez déjà, ce qui vient ensuite" action={<AtlasLegend />}>
+        <div className="grid-bg border border-line bg-card/50 px-2 pb-4 pt-8 sm:px-6">
+          <Atlas statuses={statuses} compact />
+        </div>
+      </Section>
 
-      {/* Boucle DevSecOps */}
-      {guided && !showLoop ? (
-        <motion.div variants={stagger.item}>
-          <button
-            onClick={() => setShowLoop(true)}
-            className="card flex w-full items-center gap-3 p-4 text-left transition-colors hover:border-faint/50"
-          >
-            <Workflow className="size-5 text-violet" />
-            <span className="flex-1">
-              <span className="block text-sm font-medium">Pour aller plus loin : la boucle DevSecOps</span>
-              <span className="text-xs text-muted">
-                Les 8 étapes de la vie d'un logiciel, et où se situent vos exercices. Facultatif pour débuter.
-              </span>
-            </span>
-            <ArrowRight className="size-4 text-faint" />
-          </button>
-        </motion.div>
-      ) : (
-      <motion.div variants={stagger.item}>
-        <Card>
-          <CardHeader
-            title="Boucle DevSecOps"
-            icon={Workflow}
-            subtitle="Cliquez sur une étape : définition, outils et vos tâches liées"
-          />
-          <div className="p-5">
-            <DevSecOpsLoop stages={data.loop} />
-          </div>
-        </Card>
-      </motion.div>
-      )}
-
-      <motion.div variants={stagger.item} className="grid gap-5 lg:grid-cols-3">
-        {/* Exercices */}
-        <Card className="lg:col-span-2">
-          <CardHeader
-            title="Exercices du module"
-            icon={ListChecks}
-            action={
-              <Link to="/exercises" className="text-xs text-muted hover:text-fg">
-                Tout voir →
-              </Link>
-            }
-          />
-          <ul className="divide-y divide-line-soft">
+      {/* ------------------------------------------------ Exercices + journal */}
+      <div className="grid gap-12 lg:grid-cols-12">
+        <Section
+          label="Index"
+          title="Exercices du module"
+          className="lg:col-span-7"
+          action={
+            <Link to="/exercises" className="text-[13px] text-muted hover:text-fg">
+              Tout voir →
+            </Link>
+          }
+        >
+          <ol>
             {summary.exercises.map((exercise) => (
               <li key={exercise.slug}>
                 <Link
                   to={`/exercises/${exercise.slug}`}
-                  className="group flex items-center gap-4 px-5 py-2.5 transition-colors hover:bg-surface/50"
+                  className="group grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 border-b border-line-soft py-3.5 transition-colors hover:bg-card/60"
                 >
-                  <span className="w-8 font-mono text-xs text-faint">Ex{exercise.number}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm group-hover:text-fg">{exercise.title}</span>
-                  <Badge tone={exercise.status === "done" ? "accent" : exercise.status === "in_progress" ? "info" : "neutral"}>
+                  <span className={cn("num font-mono text-[12px]", exercise.slug === next?.slug ? "text-signal" : "text-faint")}>
+                    EX—{String(exercise.number).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] transition-transform duration-200 group-hover:translate-x-0.5">
+                      {exercise.title}
+                    </span>
+                    {exercise.status !== "todo" && (
+                      <ProgressBar
+                        value={exercise.percent}
+                        className="mt-2 max-w-[220px]"
+                        height="h-[2px]"
+                        label={`Progression ${exercise.title}`}
+                      />
+                    )}
+                  </span>
+                  <span
+                    className={cn(
+                      "font-mono text-[10.5px] uppercase tracking-[0.1em]",
+                      exercise.status === "done" ? "text-accent" : exercise.status === "in_progress" ? "text-info" : "text-faint",
+                    )}
+                  >
                     {STATUS_LABEL[exercise.status]}
-                  </Badge>
-                  <div className="hidden w-32 items-center gap-2 sm:flex">
-                    <ProgressBar value={exercise.percent} tone={exercise.status === "done" ? "accent" : "info"} />
-                    <span className="num w-8 text-right font-mono text-[11px] text-faint">{exercise.percent}%</span>
-                  </div>
+                  </span>
                 </Link>
               </li>
             ))}
-          </ul>
-        </Card>
+          </ol>
+        </Section>
 
-        {/* Activité */}
-        <Card>
-          <CardHeader
-            title="Dernières activités"
-            icon={ActivityIcon}
+        <div className="space-y-12 lg:col-span-5">
+          <Section
+            label="Journal"
+            title="Dernières actions"
             action={
-              <Link to="/journal" className="text-xs text-muted hover:text-fg">
+              <Link to="/journal" className="text-[13px] text-muted hover:text-fg">
                 Journal →
               </Link>
             }
-          />
-          <div className="p-4">
+          >
             {data.activity.length === 0 ? (
-              <EmptyState icon={ActivityIcon} title="Pas encore d'activité" description="Ouvrez un exercice et cochez votre première étape." />
+              <EmptyState title="Rien encore." description="Vos actions s'inscriront ici, comme dans un carnet." />
             ) : (
               <ActivityList items={data.activity} />
             )}
-          </div>
-        </Card>
-      </motion.div>
+          </Section>
+          <TasksCard tasks={data.tasks} onChange={reload} />
+        </div>
+      </div>
 
-      <motion.div variants={stagger.item} className={guided ? "grid gap-5 lg:grid-cols-2" : "grid gap-5 lg:grid-cols-3"}>
-        <TasksCard tasks={data.tasks} onChange={reload} />
+      {/* ------------------------------------------------ Boucle DevSecOps */}
+      {guided && !showLoop ? (
+        <button
+          onClick={() => setShowLoop(true)}
+          className="group flex w-full items-center justify-between gap-4 border-y border-line py-5 text-left"
+        >
+          <span>
+            <span className="label-xs block">Pour aller plus loin</span>
+            <span className="serif mt-1 block text-[22px]">La boucle DevSecOps, en 8 étapes</span>
+          </span>
+          <ArrowRight className="size-5 text-muted transition-transform group-hover:translate-x-1" aria-hidden />
+        </button>
+      ) : (
+        <Section label="Fig. 02" title="La boucle DevSecOps">
+          <DevSecOpsLoop stages={data.loop} />
+        </Section>
+      )}
 
-        {/* État des API */}
-        {!guided && (
-        <Card>
-          <CardHeader
-            title="État des API"
-            icon={Server}
-            action={
-              <Button size="sm" variant="ghost" icon={RefreshCw} loading={checking} onClick={runMonitoring}>
-                Vérifier
-              </Button>
-            }
-          />
-          {data.apis.length === 0 ? (
-            <EmptyState
-              icon={Server}
-              title="Aucune vérification"
-              description="Lancez une vérification réelle de CatFacts et PokéAPI."
-            />
-          ) : (
-            <ul className="divide-y divide-line-soft">
-              {data.apis.map((check) => (
-                <li key={check.target} className="flex items-center gap-3 px-5 py-3">
-                  <StatusDot tone={check.ok ? "ok" : "error"} pulse={check.ok} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm">{check.target}</p>
-                    <p className="text-[11px] text-faint">{timeAgo(check.createdAt)}</p>
-                  </div>
-                  <span className="font-mono text-xs text-muted num">{check.ok ? formatMs(check.latencyMs) : check.error ?? check.statusCode}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-        )}
-
-        {/* Compétences + statuts honnêtes */}
-        <Card>
-          <CardHeader title="Compétences travaillées" icon={Target} />
-          <div className="space-y-3 p-5">
-            {acquiredSkills.length === 0 ? (
-              <p className="text-xs text-faint">Cochez des étapes d'exercices pour voir vos compétences progresser.</p>
-            ) : (
-              acquiredSkills.slice(0, 5).map((skill) => (
-                <div key={skill.key}>
-                  <div className="mb-1 flex justify-between text-xs">
-                    <span>{skill.label}</span>
-                    <span className="num font-mono text-faint">{skill.percent}%</span>
-                  </div>
-                  <ProgressBar value={skill.percent} tone="info" />
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-      </motion.div>
-
+      {/* ------------------------------------------------ Mode expert : état des services */}
       {!guided && (
-      <motion.div variants={stagger.item} className="grid gap-4 md:grid-cols-3">
-        <StatusTile
-          icon={FlagTriangleRight}
-          title="Projet fil rouge"
-          value="Non démarré"
-          detail={`Espace projet prévu en phase ${data.capstone.phase}.`}
-        />
-        <StatusTile
-          icon={Workflow}
-          title="Pipeline CI/CD"
-          value="Non connecté"
-          detail={`Workflows GitHub Actions prévus en phase ${data.pipeline.phase}.`}
-        />
-        <StatusTile icon={Clock} title="Temps de travail" value="Non mesuré" detail="Aucune mesure fiable n'est encore enregistrée." />
-      </motion.div>
+        <Section
+          label="Instruments"
+          title="État des services"
+          action={
+            <Button size="sm" variant="ghost" icon={RefreshCw} loading={checking} onClick={runMonitoring}>
+              Vérifier
+            </Button>
+          }
+        >
+          <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            {data.apis.map((check) => (
+              <div key={check.target} className="border-l border-line pl-4">
+                <dt className="flex items-center gap-2 text-[13px] text-muted">
+                  <StatusDot tone={check.ok ? "ok" : "error"} /> {check.target}
+                </dt>
+                <dd className="num mt-1 font-mono text-[15px]">
+                  {check.ok ? formatMs(check.latencyMs) : (check.error ?? check.statusCode)}
+                </dd>
+                <dd className="text-[11px] text-faint">{timeAgo(check.createdAt)}</dd>
+              </div>
+            ))}
+            <div className="border-l border-line pl-4">
+              <dt className="text-[13px] text-muted">Projet fil rouge</dt>
+              <dd className="mt-1 text-[14px]">Non démarré</dd>
+              <dd className="text-[11px] text-faint">prévu en phase {data.capstone.phase}</dd>
+            </div>
+            <div className="border-l border-line pl-4">
+              <dt className="text-[13px] text-muted">Pipeline CI/CD</dt>
+              <dd className="mt-1 text-[14px]">Non connecté</dd>
+              <dd className="text-[11px] text-faint">prévu en phase {data.pipeline.phase}</dd>
+            </div>
+            {data.apis.length === 0 && (
+              <p className="text-[13px] text-faint sm:col-span-2">Aucune vérification d'API : cliquez sur « Vérifier ».</p>
+            )}
+          </dl>
+        </Section>
       )}
-
-      {!guided && data.recentRuns.length > 0 && (
-        <motion.div variants={stagger.item}>
-          <Card>
-            <CardHeader title="Derniers contrôles automatiques" icon={FlaskConical} />
-            <ul className="divide-y divide-line-soft">
-              {data.recentRuns.map((run) => (
-                <li key={run.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
-                  {run.passed ? <CircleCheck className="size-4 text-accent" /> : <CircleX className="size-4 text-danger" />}
-                  <span className="min-w-0 flex-1 truncate">{run.label}</span>
-                  <span className="hidden truncate font-mono text-[11px] text-faint md:block md:max-w-xs">{run.target}</span>
-                  <span className="text-[11px] text-faint">{timeAgo(run.createdAt)}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </motion.div>
-      )}
-    </motion.div>
-  );
-}
-
-function Kpi({
-  icon: Icon,
-  label,
-  value,
-  suffix,
-  tone,
-  hint,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: number;
-  suffix?: string;
-  tone: string;
-  hint?: string;
-}) {
-  return (
-    <Card interactive className="p-4" title={hint}>
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-muted">{label}</p>
-        <Icon className={`size-4 ${tone}`} />
-      </div>
-      <p className="mt-2 font-mono text-3xl font-semibold">
-        <AnimatedNumber value={value} />
-        {suffix && <span className="text-base text-faint">{suffix}</span>}
-      </p>
-    </Card>
-  );
-}
-
-function StatusTile({ icon: Icon, title, value, detail }: { icon: LucideIcon; title: string; value: string; detail: string }) {
-  return (
-    <Card className="flex items-start gap-3 p-4">
-      <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface">
-        <Icon className="size-4 text-faint" />
-      </div>
-      <div>
-        <p className="text-xs text-muted">{title}</p>
-        <p className="text-sm font-medium">{value}</p>
-        <p className="mt-0.5 text-xs text-faint">{detail}</p>
-      </div>
-    </Card>
+    </div>
   );
 }
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-        <Skeleton className="h-56" />
-        <Skeleton className="h-56" />
+    <div className="space-y-10" role="status" aria-busy="true" aria-label="Chargement de votre espace">
+      <div className="grid gap-10 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="h-16 w-3/4" />
+          <Skeleton className="h-10 w-40" />
+        </div>
+        <Skeleton className="h-48 lg:col-span-4" />
       </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-24" />
-        ))}
-      </div>
-      <Skeleton className="h-80" />
+      <Skeleton className="h-96" />
     </div>
   );
 }

@@ -1,49 +1,81 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------
-   Design tokens DEVLAB — palette imposée par le cahier des charges.
-   Utilisables en classes Tailwind : bg-base, bg-surface, bg-card,
-   border-line, text-fg, text-muted, text-accent, text-info, text-violet...
-------------------------------------------------------------------- */
+/* ==================================================================
+   DEVLAB — « Carnet de laboratoire »  (voir docs/DESIGN.md)
+   Les couleurs sont des variables : [data-theme="dark"] les redéfinit,
+   donc chaque classe Tailwind (bg-base, text-fg…) suit le thème.
+   ================================================================== */
 @theme {
-  --color-base: #080c14;
-  --color-surface: #0f1623;
-  --color-card: #141d2b;
-  --color-card-hover: #18233440;
-  --color-line: #253247;
-  --color-line-soft: #1b2638;
-  --color-accent: #00e5a0;
-  --color-info: #60a5fa;
-  --color-violet: #a78bfa;
-  --color-fg: #f1f5f9;
-  --color-muted: #94a3b8;
-  --color-faint: #64748b;
-  --color-danger: #ef4444;
-  --color-warn: #f59e0b;
+  /* Thème « Papier » (par défaut) */
+  --color-base: #f4f1ea;
+  --color-card: #fbfaf6;
+  --color-surface: #eae5d9;
+  --color-line: #d8d2c4;
+  --color-line-soft: #e5e0d4;
+  --color-fg: #161a19;
+  --color-muted: #474e4b;
+  --color-faint: #5b625e;
+  --color-accent: #1d6a5b;
+  --color-on-accent: #fbfaf6;
+  --color-signal: #b8391a;
+  --color-info: #2b57ae;
+  --color-violet: #6b4a86;
+  --color-danger: #b0281c;
+  --color-warn: #8a5a06;
+  --color-deep: #0e3b36;
+  --color-on-deep: #e9f1ee;
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", monospace;
 
-  --radius-card: 14px;
+  --radius-card: 6px;
+  --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Thème « Nuit » */
+[data-theme="dark"] {
+  --color-base: #101413;
+  --color-card: #171c1b;
+  --color-surface: #0b0e0d;
+  --color-line: #2a3230;
+  --color-line-soft: #1f2625;
+  --color-fg: #e8ece8;
+  --color-muted: #aeb6b2;
+  --color-faint: #8c9590;
+  --color-accent: #5cc2a6;
+  --color-on-accent: #0b0e0d;
+  --color-signal: #f0734f;
+  --color-info: #8aa8f5;
+  --color-violet: #b79ad8;
+  --color-danger: #f07466;
+  --color-warn: #ddaa50;
+  --color-deep: #0c2e2a;
+  --color-on-deep: #e9f1ee;
+  color-scheme: dark;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
   html,
   body,
   #root {
     height: 100%;
   }
   body {
-    @apply bg-base text-fg font-sans antialiased;
-    font-feature-settings: "cv11", "ss01";
+    @apply bg-base font-sans text-[15px] text-fg antialiased;
+    font-feature-settings: "ss01", "cv05";
+    transition: background-color 0.25s var(--ease-ink), color 0.25s var(--ease-ink);
   }
   ::selection {
-    background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    background: color-mix(in srgb, var(--color-signal) 22%, transparent);
   }
   :focus-visible {
     outline: 2px solid var(--color-info);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 2px;
   }
   * {
     scrollbar-width: thin;
@@ -54,83 +86,152 @@
   pre {
     @apply font-mono;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
 }
 
 @layer components {
+  /* Panneau : réservé aux zones interactives (labs, formulaires, éditeur). */
   .card {
     @apply rounded-[var(--radius-card)] border border-line bg-card;
   }
+  /* Étiquette de spécimen : mono, capitales, espacée. */
   .label-xs {
-    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-faint;
+    @apply font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-faint;
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-faint
-      transition-colors focus:border-info/60 focus:outline-none;
+    @apply w-full rounded-[3px] border border-line bg-card px-3 py-2 text-sm text-fg placeholder:text-faint
+      transition-colors focus:border-fg/40 focus:outline-none;
   }
   .num {
     font-variant-numeric: tabular-nums;
   }
-  /* Halo très léger derrière les éléments « actifs » (pas de néon) */
-  .glow-accent {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent),
-      0 8px 30px -12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  .serif {
+    @apply font-serif;
+    font-optical-sizing: auto;
   }
+  /* Titres éditoriaux */
+  .display {
+    @apply font-serif font-normal tracking-[-0.02em] text-fg;
+    font-optical-sizing: auto;
+    line-height: 1.02;
+  }
+  /* Papier millimétré discret : réservé aux schémas (Atlas, trajet d'une requête). */
   .grid-bg {
-    background-image: linear-gradient(to right, #ffffff06 1px, transparent 1px),
-      linear-gradient(to bottom, #ffffff06 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-image: linear-gradient(to right, color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  /* Repères d'angle (« platine de microscope ») autour d'une zone de travail */
+  .corners {
+    position: relative;
+  }
+  .corners::before,
+  .corners::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--color-fg);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .corners::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+  .corners::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
   }
 }
 
-/* Rendu Markdown (fiches, README, indices) */
+/* ------------------------------------------------------------------
+   Markdown : interface (.prose-devlab) et lecture longue (.prose-reading)
+------------------------------------------------------------------- */
 .prose-devlab {
-  @apply text-[14px] leading-relaxed text-fg/90;
+  @apply text-[14.5px] leading-relaxed text-fg/90;
 }
 .prose-devlab h1 {
-  @apply mb-3 mt-2 text-2xl font-semibold text-fg;
+  @apply mb-3 mt-2 font-serif text-3xl tracking-tight text-fg;
 }
 .prose-devlab h2 {
-  @apply mb-2 mt-6 border-b border-line pb-1 text-lg font-semibold text-fg;
+  @apply mb-2 mt-7 font-serif text-xl font-medium text-fg;
 }
 .prose-devlab h3 {
-  @apply mb-2 mt-4 font-semibold text-fg;
+  @apply mb-2 mt-5 font-semibold text-fg;
 }
 .prose-devlab p {
-  @apply my-2;
+  @apply my-2.5;
 }
 .prose-devlab ul {
-  @apply my-2 list-disc pl-5;
+  @apply my-2.5 list-disc pl-5 marker:text-faint;
 }
 .prose-devlab ol {
-  @apply my-2 list-decimal pl-5;
+  @apply my-2.5 list-decimal pl-5 marker:text-faint;
 }
 .prose-devlab a {
-  @apply text-info underline-offset-2 hover:underline;
+  @apply text-info underline decoration-info/40 underline-offset-2 hover:decoration-info;
+}
+.prose-devlab strong {
+  @apply font-semibold text-fg;
 }
 .prose-devlab code {
-  @apply rounded bg-surface px-1.5 py-0.5 text-[12.5px] text-accent;
+  @apply rounded-[2px] bg-surface px-1 py-px text-[0.86em] text-fg;
 }
 .prose-devlab pre {
-  @apply my-3 overflow-x-auto rounded-lg border border-line bg-base p-3 text-[12.5px] leading-relaxed;
+  @apply my-4 overflow-x-auto rounded-[4px] border border-line bg-surface p-4 text-[13px] leading-relaxed;
 }
 .prose-devlab pre code {
-  @apply bg-transparent p-0 text-fg/90;
+  @apply bg-transparent p-0;
 }
 .prose-devlab table {
-  @apply my-3 w-full border-collapse text-sm;
+  @apply my-4 w-full border-collapse text-sm;
 }
 .prose-devlab th,
 .prose-devlab td {
-  @apply border border-line px-3 py-1.5 text-left;
+  @apply border-b border-line px-3 py-2 text-left;
 }
 .prose-devlab th {
-  @apply bg-surface font-medium;
+  @apply font-mono text-[11px] font-medium uppercase tracking-wider text-faint;
 }
 .prose-devlab blockquote {
-  @apply border-l-2 border-violet pl-3 text-muted;
+  @apply my-4 border-l-2 border-signal pl-4 font-serif text-[1.05em] italic text-muted;
 }
 
-/* Réduction des animations : préférence système OU réglage DEVLAB */
+.prose-reading {
+  @apply font-serif text-[18px] leading-[1.7] text-fg/90;
+  font-optical-sizing: auto;
+}
+.prose-reading h2,
+.prose-reading h3 {
+  @apply font-serif;
+}
+.prose-reading code,
+.prose-reading pre,
+.prose-reading table {
+  @apply font-mono;
+}
+.prose-reading table {
+  @apply font-sans text-[14px];
+}
+.prose-reading li {
+  @apply my-1;
+}
+
+/* ------------------------------------------------------------------
+   Réduction des animations : préférence système OU réglage DEVLAB
+------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

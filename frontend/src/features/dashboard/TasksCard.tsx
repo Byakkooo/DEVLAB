@@ -52,7 +52,7 @@ export function TasksCard({ tasks, onChange }: { tasks: Task[]; onChange: () => 
 
   return (
     <Card className="flex flex-col">
-      <CardHeader title="Prochaines tâches & échéances" icon={CalendarClock} />
+      <CardHeader title="Tâches & échéances" icon={CalendarClock} />
       <form onSubmit={add} className="flex gap-2 border-b border-line-soft px-4 py-3">
         <input
           value={title}
@@ -71,7 +71,7 @@ export function TasksCard({ tasks, onChange }: { tasks: Task[]; onChange: () => 
         />
         <button
           disabled={saving || !title.trim()}
-          className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-base transition-transform active:scale-95 disabled:opacity-40"
+          className="grid size-8 shrink-0 place-items-center rounded-[3px] bg-accent text-on-accent transition-transform active:scale-95 disabled:opacity-40"
           aria-label="Ajouter la tâche"
         >
           <Plus className="size-4" />
@@ -95,7 +95,7 @@ export function TasksCard({ tasks, onChange }: { tasks: Task[]; onChange: () => 
                 >
                   <button
                     onClick={() => complete(task)}
-                    className="grid size-4 shrink-0 place-items-center rounded border border-line transition-colors hover:border-accent hover:bg-accent/10"
+                    className="grid size-4 shrink-0 place-items-center rounded-[2px] border border-line transition-colors hover:border-accent hover:bg-accent/10"
                     aria-label={`Marquer « ${task.title} » comme terminée`}
                   >
                     <Check className="size-3 text-accent opacity-0 group-hover:opacity-60" />

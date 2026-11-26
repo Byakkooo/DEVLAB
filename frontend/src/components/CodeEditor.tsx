@@ -1,4 +1,6 @@
 import Editor, { DiffEditor, loader } from "@monaco-editor/react";
+import { usePreferences } from "../context/Preferences";
+import { readThemeColors } from "../lib/theme";
 import * as monaco from "monaco-editor";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import JsonWorker from "monaco-editor/language/json/json.worker?worker";
@@ -21,24 +23,34 @@ self.MonacoEnvironment = {
 };
 loader.config({ monaco });
 
-monaco.editor.defineTheme("devlab", {
-  base: "vs-dark",
-  inherit: true,
-  rules: [
-    { token: "comment", foreground: "64748B", fontStyle: "italic" },
-    { token: "keyword", foreground: "A78BFA" },
-    { token: "string", foreground: "00E5A0" },
-    { token: "number", foreground: "F59E0B" },
-  ],
-  colors: {
-    "editor.background": "#080C14",
-    "editor.lineHighlightBackground": "#0F1623",
-    "editorLineNumber.foreground": "#3B4A63",
-    "editorLineNumber.activeForeground": "#94A3B8",
-    "editor.selectionBackground": "#60A5FA33",
-    "editorIndentGuide.background1": "#1B2638",
-  },
-});
+/** Thème Monaco construit à partir des variables CSS du thème courant (Papier ou Nuit). */
+function defineDevlabTheme(dark: boolean): string {
+  const c = readThemeColors();
+  const hex = (value: string) => value.replace("#", "");
+  const name = dark ? "devlab-nuit" : "devlab-papier";
+  monaco.editor.defineTheme(name, {
+    base: dark ? "vs-dark" : "vs",
+    inherit: true,
+    rules: [
+      { token: "comment", foreground: hex(c.faint), fontStyle: "italic" },
+      { token: "keyword", foreground: hex(c.violet) },
+      { token: "string", foreground: hex(c.accent) },
+      { token: "number", foreground: hex(c.signal) },
+      { token: "type", foreground: hex(c.info) },
+    ],
+    colors: {
+      "editor.background": c.card,
+      "editor.foreground": c.fg,
+      "editor.lineHighlightBackground": c.surface,
+      "editorLineNumber.foreground": c.line,
+      "editorLineNumber.activeForeground": c.muted,
+      "editor.selectionBackground": `${c.info}33`,
+      "editorIndentGuide.background1": c.lineSoft,
+      "editorCursor.foreground": c.signal,
+    },
+  });
+  return name;
+}
 
 const OPTIONS = {
   fontFamily: "'JetBrains Mono Variable', monospace",
@@ -69,6 +81,8 @@ export default function CodeEditor({
   /** Si fourni : vue de comparaison (diff) entre `original` et `value`. */
   original?: string;
 }) {
+  const { resolvedTheme } = usePreferences();
+  const themeName = defineDevlabTheme(resolvedTheme === "dark");
   if (original !== undefined) {
     return (
       <DiffEditor
@@ -76,7 +90,7 @@ export default function CodeEditor({
         language={language}
         original={original}
         modified={value}
-        theme="devlab"
+        theme={themeName}
         options={{ ...OPTIONS, readOnly: true, renderSideBySide: true }}
       />
     );
@@ -86,7 +100,7 @@ export default function CodeEditor({
       height={height}
       language={language}
       value={value}
-      theme="devlab"
+      theme={themeName}
       onChange={(v) => onChange?.(v ?? "")}
       options={{ ...OPTIONS, readOnly }}
     />

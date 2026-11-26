@@ -8,6 +8,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
  * Les deux modes donnent accès aux mêmes exercices et aux mêmes outils.
  */
 export type Level = "guided" | "expert";
+export type ThemeChoice = "light" | "dark" | "system";
 
 type Preferences = {
   reducedMotion: boolean;
@@ -18,6 +19,10 @@ type Preferences = {
   level: Level | null;
   setLevel: (value: Level) => void;
   guided: boolean;
+  theme: ThemeChoice;
+  setTheme: (value: ThemeChoice) => void;
+  /** Thème effectivement affiché (résout « système »). */
+  resolvedTheme: "light" | "dark";
 };
 
 const PreferencesContext = createContext<Preferences | null>(null);
@@ -32,11 +37,37 @@ function storedLevel(): Level | null {
   return value === "guided" || value === "expert" ? value : null;
 }
 
+function storedTheme(): ThemeChoice {
+  const value = localStorage.getItem("devlab.theme");
+  return value === "light" || value === "dark" ? value : "system";
+}
+
+const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
+
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const systemReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [reducedMotion, setReducedMotion] = useState(() => stored("devlab.reducedMotion", systemReduced));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => stored("devlab.sidebarCollapsed", false));
   const [level, setLevel] = useState<Level | null>(storedLevel);
+  const [theme, setTheme] = useState<ThemeChoice>(storedTheme);
+  const [prefersDark, setPrefersDark] = useState(systemDark);
+  const resolvedTheme = theme === "system" ? (prefersDark ? "dark" : "light") : theme;
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => setPrefersDark(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  // Appliqué pendant le rendu (et non dans un effet) : les composants enfants qui lisent
+  // les couleurs du thème (graphiques, éditeur) voient ainsi immédiatement les bonnes valeurs.
+  if (document.documentElement.dataset.theme !== resolvedTheme) {
+    document.documentElement.dataset.theme = resolvedTheme;
+  }
+  useEffect(() => {
+    localStorage.setItem("devlab.theme", theme);
+  }, [theme]);
 
   useEffect(() => {
     localStorage.setItem("devlab.reducedMotion", reducedMotion ? "1" : "0");
@@ -60,8 +91,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       level,
       setLevel,
       guided: level !== "expert",
+      theme,
+      setTheme,
+      resolvedTheme,
     }),
-    [reducedMotion, sidebarCollapsed, level],
+    [reducedMotion, sidebarCollapsed, level, theme, resolvedTheme],
   );
 
   return (

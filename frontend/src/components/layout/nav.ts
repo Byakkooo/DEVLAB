@@ -40,9 +40,9 @@ export type NavSection = { title: string; items: NavItem[] };
 
 export const NAV: NavSection[] = [
   {
-    title: "Workspace",
+    title: "Travail",
     items: [
-      { key: "overview", label: "Vue d'ensemble", to: "/", icon: LayoutDashboard },
+      { key: "overview", label: "Mon espace", to: "/espace", icon: LayoutDashboard },
       { key: "modules", label: "Mes modules", to: "/modules", icon: Boxes },
       { key: "exercises", label: "Mes exercices", to: "/exercises", icon: ListChecks },
       {
@@ -58,7 +58,7 @@ export const NAV: NavSection[] = [
     ],
   },
   {
-    title: "Development",
+    title: "Développement",
     items: [
       { key: "playground", label: "API Playground", to: "/playground", icon: Send },
       {
@@ -133,7 +133,7 @@ export const NAV: NavSection[] = [
     ],
   },
   {
-    title: "Knowledge",
+    title: "Savoirs",
     items: [
       { key: "lessons", label: "Fiches de cours", to: "/planned/lessons", icon: BookOpen, plannedPhase: 4, description: "Bibliothèque de fiches (Python, HTTP, JSON, REST, Flask, Git, Linux, Docker, CI/CD, sécurité) avec moteur de recherche. Les fiches « Comprendre » des exercices sont déjà disponibles." },
       { key: "glossary", label: "Glossaire", to: "/planned/glossary", icon: BookA, plannedPhase: 4, description: "Définitions courtes et liens vers les fiches." },
@@ -143,7 +143,7 @@ export const NAV: NavSection[] = [
     ],
   },
   {
-    title: "Personal",
+    title: "Personnel",
     items: [
       { key: "progress", label: "Progression", to: "/progress", icon: TrendingUp },
       { key: "journal", label: "Journal de développement", to: "/journal", icon: ScrollText },
@@ -160,7 +160,7 @@ export const ALL_NAV_ITEMS = NAV.flatMap((section) => section.items);
  * Toutes les autres rubriques restent accessibles en mode expert.
  */
 const GUIDED_LABELS: Record<string, string> = {
-  overview: "Accueil",
+  overview: "Mon espace",
   exercises: "Mes exercices",
   playground: "Tester une API",
   json: "Lire du JSON",

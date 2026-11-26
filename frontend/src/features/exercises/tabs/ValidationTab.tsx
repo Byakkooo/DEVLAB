@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Check, FlaskConical, PartyPopper, User } from "lucide-react";
+import { Bot, Check, FlaskConical, User } from "lucide-react";
+import { InkMark } from "../../../components/InkMark";
 import { useState } from "react";
 import { Badge, Card, CardHeader } from "../../../components/ui";
 import { useToast } from "../../../context/Toast";
@@ -64,15 +65,29 @@ export function ValidationTab({ exercise, onChange }: { exercise: ExerciseDetail
                   animate={{ scale: item.checked ? [1, 1.25, 1] : 1 }}
                   transition={{ duration: 0.3 }}
                   className={cn(
-                    "grid size-5 shrink-0 place-items-center rounded-md border transition-colors",
+                    "grid size-5 shrink-0 place-items-center rounded-[2px] border transition-colors",
                     item.checked
                       ? item.source === "auto"
-                        ? "border-accent bg-accent text-base"
-                        : "border-info bg-info text-base"
+                        ? "border-accent bg-accent text-on-accent"
+                        : "border-info bg-info text-on-accent"
                       : "border-line group-hover:border-faint",
                   )}
                 >
-                  {item.checked && <Check className="size-3.5" strokeWidth={3} />}
+                  {item.checked && (
+                    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+                      <motion.path
+                        d="M3.5 8.5 L6.6 11.4 L12.5 4.8"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    </svg>
+                  )}
                 </motion.span>
                 <span className={cn("flex-1 text-sm", item.checked && "text-muted")}>{item.label}</span>
                 {item.auto && !item.checked && (
@@ -97,7 +112,7 @@ export function ValidationTab({ exercise, onChange }: { exercise: ExerciseDetail
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-0 grid place-items-center bg-base/70 backdrop-blur-sm"
+              className="pointer-events-none absolute inset-0 grid place-items-center bg-card/90"
             >
               <motion.div
                 initial={{ scale: 0.6, rotate: -8 }}
@@ -105,8 +120,8 @@ export function ValidationTab({ exercise, onChange }: { exercise: ExerciseDetail
                 transition={{ type: "spring", stiffness: 300, damping: 14 }}
                 className="text-center"
               >
-                <PartyPopper className="mx-auto size-10 text-accent" />
-                <p className="mt-2 text-lg font-semibold">Exercice validé</p>
+                <InkMark kind="check" className="mx-auto size-12" />
+                <p className="serif mt-3 text-[30px]">Exercice validé.</p>
                 <p className="text-sm text-muted">Pensez à pousser votre travail sur GitHub.</p>
               </motion.div>
             </motion.div>

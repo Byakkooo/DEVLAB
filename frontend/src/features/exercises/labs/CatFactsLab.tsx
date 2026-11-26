@@ -106,6 +106,7 @@ export function CatFactsLab() {
           <p className="text-sm font-medium">Réponse JSON brute</p>
           <Tabs
             layoutId="cat-json"
+            className="shrink-0"
             value={view}
             onChange={setView}
             tabs={[

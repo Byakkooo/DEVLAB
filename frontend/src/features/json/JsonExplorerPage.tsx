@@ -62,7 +62,7 @@ export default function JsonExplorerPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Development"
+        eyebrow="Développement"
         title="JSON Explorer"
         description="Collez une réponse d'API : validation, arborescence repliable et traduction d'un chemin en code Python. Tout se passe dans votre navigateur."
       />

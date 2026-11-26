@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Lightbulb, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { usePreferences } from "../context/Preferences";
 import { definition } from "../lib/glossary";
@@ -23,7 +23,7 @@ export function Term({ children, term }: { children: string; term?: string }) {
         type="button"
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="cursor-help underline decoration-info/60 decoration-dotted underline-offset-4"
+        className="cursor-help underline decoration-signal/70 decoration-dotted underline-offset-4"
       >
         {children}
       </button>
@@ -35,9 +35,9 @@ export function Term({ children, term }: { children: string; term?: string }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.12 }}
-            className="absolute bottom-full left-1/2 z-50 mb-2 block w-64 -translate-x-1/2 whitespace-normal rounded-lg border border-line bg-surface px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-fg shadow-xl shadow-black/40"
+            className="absolute bottom-full left-1/2 z-50 mb-2 block w-64 -translate-x-1/2 whitespace-normal rounded-[3px] border border-line bg-card px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-fg shadow-[0_12px_32px_-16px_rgb(0_0_0/0.35)]"
           >
-            <span className="font-semibold text-info">{children} : </span>
+            <span className="serif text-[14px] text-signal">{children} — </span>
             {text}
           </motion.span>
         )}
@@ -65,25 +65,23 @@ export function PageHelp({ id, title, children }: { id: string; title: string; c
           transition={{ duration: 0.2 }}
           className="relative z-20"
         >
-          <div className="mb-5 flex items-start gap-3 rounded-xl border border-info/30 bg-info/5 p-4">
-            <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-info/15">
-              <Lightbulb className="size-4 text-info" />
-            </div>
-            <div className="min-w-0 flex-1 text-sm leading-relaxed">
+          <aside className="mb-8 grid gap-3 border-l-2 border-signal bg-card/70 py-4 pl-5 pr-4 sm:grid-cols-[7rem_1fr_auto]">
+            <p className="label-xs pt-0.5 text-signal">Note</p>
+            <div className="min-w-0 text-[14px] leading-relaxed">
               <p className="font-medium text-fg">{title}</p>
-              <div className="mt-1 text-fg/80">{children}</div>
+              <div className="mt-1 text-muted">{children}</div>
             </div>
             <button
               onClick={() => {
                 localStorage.setItem(key, "hidden");
                 setHidden(true);
               }}
-              className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted hover:bg-card hover:text-fg"
+              className="flex h-7 items-center gap-1 self-start px-1.5 text-[12px] text-muted hover:text-fg"
               aria-label="Masquer cette aide"
             >
               J'ai compris <X className="size-3.5" />
             </button>
-          </div>
+          </aside>
         </motion.div>
       )}
     </AnimatePresence>

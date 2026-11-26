@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, ChevronDown, Download, Pencil, Plus, ShieldAlert, Trash2, X } from "lucide-react";
+import { Bot, ChevronDown, Download, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { PageHelp } from "../../components/Guidance";
 import { Badge, Button, Card, EmptyState, ErrorBox, PageHeader, Skeleton } from "../../components/ui";
@@ -58,7 +58,7 @@ export default function AiUsagePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Personal"
+        eyebrow="Personnel"
         title="Utilisation de l'IA"
         description="Journal obligatoire : déclarez et vérifiez chaque production réalisée avec une IA générative. L'objectif est de rester responsable — et capable d'expliquer — votre travail."
         actions={
@@ -82,14 +82,12 @@ export default function AiUsagePage() {
         demandé par l'école, et c'est très utile pour préparer l'oral.
       </PageHelp>
 
-      <Card className="mb-5 flex items-start gap-3 border-violet/30 bg-violet/5 p-4">
-        <ShieldAlert className="mt-0.5 size-4 shrink-0 text-violet" />
-        <p className="text-sm text-fg/90">
-          Règle d'or : si vous ne pouvez pas expliquer une ligne de code produite par une IA, elle n'a pas sa place dans
-          votre rendu. Utilisez les champs « Vérifications », « Tests » et « Ce que j'ai compris » comme une auto-évaluation
-          honnête.
-        </p>
-      </Card>
+      <blockquote className="serif mb-10 max-w-3xl border-l-2 border-signal pl-5 text-[21px] leading-snug text-fg">
+        Si vous ne pouvez pas expliquer une ligne produite par une IA, elle n'a pas sa place dans votre rendu.
+        <footer className="mt-2 font-sans text-[13px] text-muted">
+          Utilisez « Vérifications », « Tests » et « Ce que j'ai compris » comme une auto-évaluation honnête.
+        </footer>
+      </blockquote>
 
       <AnimatePresence>
         {form && (

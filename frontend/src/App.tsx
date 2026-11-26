@@ -2,9 +2,10 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { Skeleton } from "./components/ui";
-import { DashboardPage } from "./features/dashboard/DashboardPage";
 
 // Chargement paresseux : chaque page n'est téléchargée qu'à sa première visite.
+const DashboardPage = lazy(() => import("./features/dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const HomePage = lazy(() => import("./features/home/HomePage"));
 const ExercisesPage = lazy(() => import("./features/exercises/ExercisesPage"));
 const ExerciseDetailPage = lazy(() => import("./features/exercises/ExerciseDetailPage"));
 const ModulesPage = lazy(() => import("./features/modules/ModulesPage"));
@@ -38,8 +39,9 @@ const page = (node: ReactNode) => <Suspense fallback={<PageFallback />}>{node}</
 export function App() {
   return (
     <Routes>
+      <Route index element={page(<HomePage />)} />
       <Route element={<AppLayout />}>
-        <Route index element={<DashboardPage />} />
+        <Route path="espace" element={page(<DashboardPage />)} />
         <Route path="modules" element={page(<ModulesPage />)} />
         <Route path="exercises" element={page(<ExercisesPage />)} />
         <Route path="exercises/:slug" element={page(<ExerciseDetailPage />)} />

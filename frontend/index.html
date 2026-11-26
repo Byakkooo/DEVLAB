@@ -10,8 +10,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="DEVLAB" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="author" content="Raphaël" />
+    <meta name="description" content="DEVLAB, laboratoire personnel pour apprendre les API en Python : exercices guidés, vraies requêtes, tests automatiques et progression." />
+    <script>
+      // Applique le thème avant le premier affichage (évite un flash de la mauvaise couleur).
+      (function () {
+        var t = localStorage.getItem("devlab.theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <title>DEVLAB — Personal DevSecOps Laboratory</title>
   </head>
   <body>

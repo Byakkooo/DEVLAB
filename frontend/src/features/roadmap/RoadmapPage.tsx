@@ -13,7 +13,7 @@ export default function RoadmapPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Workspace"
+        eyebrow="Travail"
         title="Roadmap de DEVLAB"
         description="État réel du développement de la plateforme, phase par phase (synchronisé avec ROADMAP.md)."
         actions={

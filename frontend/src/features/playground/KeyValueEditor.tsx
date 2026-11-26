@@ -23,7 +23,7 @@ export function KeyValueEditor({
             type="checkbox"
             checked={item.enabled}
             onChange={(e) => update(index, { enabled: e.target.checked })}
-            className="size-3.5 accent-[#00E5A0]"
+            className="size-3.5 accent-[var(--color-accent)]"
             aria-label="Activer"
           />
           <input

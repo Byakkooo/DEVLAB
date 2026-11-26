@@ -11,7 +11,7 @@ export default function ModulesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Workspace"
+        eyebrow="Travail"
         title="Mes modules"
         description="Modules de l'UE DevSecOps. DEVLAB est conçu pour accueillir les prochains modules au fil de l'année."
       />

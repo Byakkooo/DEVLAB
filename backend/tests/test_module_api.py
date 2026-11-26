@@ -95,3 +95,20 @@ def test_frontend_routes_and_api_404(client):
         assert b'<div id="root">' in page.data
         assert client.get("/../backend/run.py").status_code in (200, 404)
         assert b"create_app" not in client.get("/..%2Fbackend%2Frun.py").data
+
+
+def test_static_assets_are_gzipped_and_cached(client):
+    from app.config import FRONTEND_DIST
+
+    assets = (
+        sorted((FRONTEND_DIST / "assets").glob("*.js"))
+        if (FRONTEND_DIST / "assets").is_dir()
+        else []
+    )
+    if not assets:
+        return  # frontend non compilé : rien à servir
+    url = f"/assets/{assets[0].name}"
+    response = client.get(url, headers={"Accept-Encoding": "gzip"})
+    assert response.headers["Content-Encoding"] == "gzip"
+    assert "immutable" in response.headers["Cache-Control"]
+    assert client.get("/").headers["Cache-Control"] == "no-cache"

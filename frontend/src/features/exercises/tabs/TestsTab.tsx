@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CircleCheck, CircleX, FlaskConical, History, Info, Play, Server } from "lucide-react";
 import { useState } from "react";
+import { InkMark } from "../../../components/InkMark";
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorBox } from "../../../components/ui";
+import { Link } from "react-router-dom";
 import { useToast } from "../../../context/Toast";
 import { api } from "../../../lib/api";
 import type { CheckResult, ExerciseDetail, TestRun } from "../../../lib/types";
@@ -141,38 +143,47 @@ export function TestsTab({ exercise, onValidated }: { exercise: ExerciseDetail; 
         <AnimatePresence>
           {results && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              <Card>
-                <CardHeader
-                  title="Résultats"
-                  icon={FlaskConical}
-                  action={results.reference ? <Badge tone="warn">Référence DEVLAB</Badge> : <Badge tone="info">Votre API</Badge>}
-                />
-                <ul className="divide-y divide-line-soft">
+              <section className="border-t border-fg pt-5" aria-live="polite">
+                <div className="mb-2 flex items-baseline justify-between gap-3">
+                  <h3 className="serif text-[24px]">
+                    {results.results.every((r) => r.passed)
+                      ? "Tout fonctionne."
+                      : results.results.some((r) => r.passed)
+                        ? "Presque — il reste à corriger."
+                        : "Pas encore. Lisons ce qui bloque."}
+                  </h3>
+                  {results.reference ? <Badge tone="warn">Référence DEVLAB</Badge> : <Badge tone="info">Votre API</Badge>}
+                </div>
+                <ul>
                   {results.results.map((result, i) => (
                     <motion.li
                       key={result.key}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.12 }}
-                      className="flex items-start gap-3 px-5 py-3"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.12, duration: 0.35 }}
+                      className="grid grid-cols-[1.75rem_1fr_auto] gap-3 border-b border-line-soft py-4"
                     >
-                      <motion.span
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: i * 0.12 + 0.1, type: "spring", stiffness: 500, damping: 18 }}
-                      >
-                        {result.passed ? <CircleCheck className="size-5 text-accent" /> : <CircleX className="size-5 text-danger" />}
-                      </motion.span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium">{result.label}</p>
-                        <p className="mt-0.5 text-xs text-muted">{result.detail}</p>
-                        <p className="mt-1 truncate font-mono text-[11px] text-faint">{result.target}</p>
+                      <InkMark kind={result.passed ? "check" : "retry"} delay={i * 0.12 + 0.1} className="mt-0.5" />
+                      <div className="min-w-0">
+                        <p className="text-[15px] font-medium">{result.label}</p>
+                        <p className="mt-1 text-[14px] leading-relaxed text-muted">{result.detail}</p>
+                        {!result.passed && (
+                          <p className="mt-2 text-[13px] text-fg/80">
+                            Ce n'est pas une faute : c'est l'information qui vous manquait.{" "}
+                            <Link to={`?tab=indices`} replace className="text-info underline underline-offset-2">
+                              Voir les indices
+                            </Link>
+                          </p>
+                        )}
+                        <p className="mt-1.5 truncate font-mono text-[11px] text-faint">{result.target}</p>
                       </div>
-                      {result.durationMs > 0 && <span className="num font-mono text-[11px] text-faint">{formatMs(result.durationMs)}</span>}
+                      {result.durationMs > 0 && (
+                        <span className="num font-mono text-[11px] text-faint">{formatMs(result.durationMs)}</span>
+                      )}
                     </motion.li>
                   ))}
                 </ul>
-              </Card>
+              </section>
             </motion.div>
           )}
         </AnimatePresence>

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Award, Info, Lock, Target, TrendingUp } from "lucide-react";
+import { Award, Info, Target, TrendingUp } from "lucide-react";
 import { PageHelp } from "../../components/Guidance";
 import { AnimatedNumber, Card, CardHeader, ErrorBox, PageHeader, ProgressBar, Skeleton, stagger } from "../../components/ui";
 import type { ProgressSummary } from "../../lib/types";
@@ -23,7 +23,7 @@ export default function ProgressPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Personal"
+        eyebrow="Personnel"
         title="Progression"
         description="XP, niveaux et badges sont recalculés à chaque visite à partir de vos actions réelles en base de données."
       />
@@ -75,31 +75,27 @@ export default function ProgressPage() {
               icon={Award}
               subtitle="Motivation personnelle — un badge n'est PAS une compétence validée par l'école"
             />
-            <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid px-5 sm:grid-cols-2 sm:gap-x-10">
               {data.badges.map((badge) => (
-                <motion.div
-                  key={badge.key}
-                  whileHover={{ y: -2 }}
-                  className={cn(
-                    "flex items-center gap-3 rounded-xl border p-3",
-                    badge.earned ? "border-violet/40 bg-violet/5" : "border-line-soft opacity-60",
-                  )}
-                >
-                  <div
+                <li key={badge.key} className="flex items-start gap-3 border-b border-line-soft py-3.5">
+                  <span
                     className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-lg",
-                      badge.earned ? "bg-violet/15 text-violet" : "bg-surface text-faint",
+                      "mt-1 size-2.5 shrink-0 rounded-full border",
+                      badge.earned ? "border-signal bg-signal" : "border-faint",
                     )}
-                  >
-                    {badge.earned ? <Award className="size-5" /> : <Lock className="size-4" />}
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">{badge.label}</p>
-                    <p className="text-xs text-muted">{badge.description}</p>
-                  </div>
-                </motion.div>
+                    aria-hidden
+                  />
+                  <span>
+                    <span className={cn("block text-[15px]", badge.earned ? "text-fg" : "text-muted")}>
+                      {badge.label}
+                      <span className="sr-only">{badge.earned ? " — obtenu" : " — non obtenu"}</span>
+                    </span>
+                    <span className="block text-[13px] text-faint">{badge.description}</span>
+                  </span>
+                  {badge.earned && <span className="ml-auto font-mono text-[10.5px] uppercase tracking-wider text-signal">obtenu</span>}
+                </li>
               ))}
-            </div>
+            </ul>
           </Card>
         </motion.div>
 

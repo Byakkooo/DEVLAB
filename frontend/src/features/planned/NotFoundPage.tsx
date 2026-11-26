@@ -9,8 +9,8 @@ export default function NotFoundPage() {
       title="404 — Page introuvable"
       description="Cette adresse ne correspond à aucune page de DEVLAB. Astuce : Ctrl + K pour chercher."
       action={
-        <Link to="/">
-          <Button>Retour au cockpit</Button>
+        <Link to="/espace">
+          <Button>Retour à mon espace</Button>
         </Link>
       }
     />

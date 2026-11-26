@@ -71,10 +71,11 @@ validée automatiquement que si le contrôle réussit **et** que la cible n'est 
 | Flask + Blueprints | Demandé par le cours ; simple à expliquer ; un fichier par ressource |
 | SQLite + Flask-SQLAlchemy | Zéro serveur à installer ; ORM = pas d'injection SQL ; facile à migrer plus tard |
 | Contenu pédagogique en Python (pas en base) | Versionné dans Git, relisible, pas de « seed » à maintenir |
-| Flask sert `frontend/dist` | Un seul processus et une seule URL ; Vite reste disponible avec `start.ps1 -Dev` |
+| Flask sert `frontend/dist` avec gzip et cache long (`app/frontend.py`) | Un seul processus et une seule URL ; Vite reste disponible avec `start.ps1 -Dev` |
 | Pas de Flask-CORS | En dev, Vite relaie `/api` (même origine) ; en Docker, nginx fera de même → surface d'attaque réduite |
 | Port 5050 pour DEVLAB | Laisse 5000 au portfolio de l'étudiant pour les contrôles automatiques |
-| Tailwind CSS v4 | Configuration CSS-first (`@theme`) : la palette est déclarée une fois dans `index.css` |
+| Tailwind CSS v4 | Tokens dans `index.css` (`@theme`) ; `[data-theme="dark"]` redéfinit les variables → un seul attribut change tout le thème. Voir `docs/DESIGN.md` |
+| Framer Motion seul pour l'animation | Révélations par masque, tracés SVG, parallaxe, transitions : une seule bibliothèque, pas de GSAP/Three.js en plus |
 | Monaco embarqué (pas de CDN) | Fonctionne hors ligne, aucun script tiers chargé |
 | Polices via `@fontsource` | Pas d'appel à Google Fonts (vie privée, hors ligne) |
 | Recharts | Demandé ; utilisé seulement là où un graphique apporte une info (stats Pokémon, latence) |

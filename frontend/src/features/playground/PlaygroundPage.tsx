@@ -165,7 +165,7 @@ export default function PlaygroundPage() {
   return (
     <>
       <PageHeader
-        eyebrow={simple ? "Pratiquer" : "Development"}
+        eyebrow={simple ? "Pratiquer" : "Développement"}
         title={simple ? "Tester une API" : "API Playground"}
         description={
           simple

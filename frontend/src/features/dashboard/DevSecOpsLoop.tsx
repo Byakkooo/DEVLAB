@@ -22,26 +22,21 @@ export function DevSecOpsLoop({ stages }: { stages: LoopStage[] }) {
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <div className="relative mx-auto" style={{ width: SIZE, height: SIZE }}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0" aria-hidden>
-          <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke="#253247" strokeWidth="1.5" strokeDasharray="3 6" />
+          <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke="currentColor" className="text-line" strokeWidth="1" strokeDasharray="2 6" />
           <motion.circle
             cx={CENTER}
             cy={CENTER}
             r={RADIUS}
             fill="none"
-            stroke="url(#loopGradient)"
-            strokeWidth="2"
+            stroke="currentColor"
+            className="text-signal"
+            strokeWidth="1.5"
             strokeLinecap="round"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
             transition={{ duration: 1.4, ease: "easeInOut" }}
             style={{ rotate: -90, transformOrigin: "50% 50%" }}
           />
-          <defs>
-            <linearGradient id="loopGradient" x1="0" x2="1">
-              <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="#00E5A0" stopOpacity="0.7" />
-            </linearGradient>
-          </defs>
         </svg>
 
         <div className="absolute inset-0 grid place-items-center text-center">
@@ -67,12 +62,10 @@ export function DevSecOpsLoop({ stages }: { stages: LoopStage[] }) {
               transition={{ delay: i * 0.05, type: "spring", stiffness: 400, damping: 28 }}
               whileHover={{ scale: 1.1 }}
               className={cn(
-                "absolute flex h-9 -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-lg border px-2 font-mono text-[11px] font-semibold transition-colors",
+                "absolute flex h-8 -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-[3px] border bg-card px-2 font-mono text-[11px] font-semibold transition-colors",
                 active
-                  ? DEV.has(s.key)
-                    ? "border-info bg-info/15 text-info"
-                    : "border-accent bg-accent/15 text-accent"
-                  : "border-line bg-card text-muted hover:text-fg",
+                  ? "border-signal text-signal"
+                  : "border-line text-muted hover:border-fg/30 hover:text-fg",
               )}
               style={{ left: x, top: y }}
               aria-pressed={active}
@@ -99,7 +92,7 @@ export function DevSecOpsLoop({ stages }: { stages: LoopStage[] }) {
             className="min-w-0"
           >
             <div className="flex items-center gap-2">
-              <h3 className="font-mono text-lg font-semibold">{stage.label}</h3>
+              <h3 className="serif text-[28px] leading-none">{stage.label.charAt(0) + stage.label.slice(1).toLowerCase()}</h3>
               <Badge tone={DEV.has(stage.key) ? "info" : "accent"}>{DEV.has(stage.key) ? "Dev" : "Ops"}</Badge>
             </div>
             <p className="mt-1 text-sm text-fg/90">{stage.definition}</p>
@@ -114,8 +107,8 @@ export function DevSecOpsLoop({ stages }: { stages: LoopStage[] }) {
                 </Badge>
               ))}
             </div>
-            <p className="mt-3 rounded-lg border border-line-soft bg-surface px-3 py-2 text-xs text-muted">
-              <span className="text-violet">Dans votre projet :</span> {stage.project}
+            <p className="mt-4 border-l-2 border-signal pl-3 text-[13px] text-muted">
+              <span className="font-medium text-fg">Dans votre projet :</span> {stage.project}
             </p>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">

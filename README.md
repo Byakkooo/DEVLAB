@@ -21,7 +21,8 @@ moment en bas de la barre latérale.
 
 | Rubrique | Contenu |
 |---|---|
-| Vue d'ensemble | Cockpit alimenté par la base : exercices, contrôles réels, activité, tâches/échéances, état des API, boucle DevSecOps cliquable |
+| Accueil (`/`) | Présentation, Atlas des notions animé, accès direct à l'exercice à reprendre |
+| Mon espace (`/espace`) | Espace de travail alimenté par la base : exercices, contrôles réels, activité, tâches/échéances, état des API, boucle DevSecOps cliquable |
 | Mes exercices | 9 exercices du PDF ; pour chacun : Consignes, Comprendre, Workspace, Tests, Indices, Documentation, Validation |
 | Exercices 1 à 4 | Labs interactifs : CatFacts, PokéAPI (graphiques), architecture Flask (routes lues en direct), éditeur README avec export |
 | API Playground | Client HTTP : GET/POST/PUT/PATCH/DELETE, params, headers, body JSON, Bearer, historique, favoris, collections, export, curl / Python |

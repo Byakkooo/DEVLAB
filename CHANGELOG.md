@@ -2,6 +2,31 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.3.0] — 2026-11-27 — Refonte « Carnet de laboratoire »
+
+### Ajouté
+- Nouvelle direction artistique documentée dans `docs/DESIGN.md` (audit, 3 concepts, design system).
+- Thèmes **Papier** (clair, par défaut) et **Nuit** (sombre), ou suivi du système ; tous les composants,
+  graphiques et l'éditeur Monaco suivent le thème via des variables CSS.
+- Page d'accueil (`/`) : titre révélé par masque, souligné manuscrit, **Atlas des notions** (animation signature),
+  méthode en 4 temps, trajet d'une requête animé, index des outils réellement disponibles.
+- **Atlas des notions** : 20 notions reliées, état déduit de la progression réelle, parallaxe, accessible au clavier.
+- Lecture longue pour « Comprendre » : sommaire collant qui suit la lecture, progression, serif 18 px.
+- Retours de test encourageants (coche tracée à l'encre, « Pas encore. Lisons ce qui bloque. » + lien vers les indices).
+- Navigation mobile (tiroir), lien d'évitement « Aller au contenu », fil de progression de navigation.
+- Tests frontend Vitest (Atlas, génération de code, glossaire).
+- Compression gzip et cache long des fichiers compilés servis par Flask (`backend/app/frontend.py`).
+
+### Modifié
+- Le tableau de bord devient **Mon espace** (`/espace`) : « où reprendre » en premier, puis Atlas, index des exercices, journal.
+- Composants : filets plutôt que cartes, étiquettes mono, titres serif, onglets soulignés au vermillon, icônes décoratives retirées des titres.
+- Polices : Instrument Sans, Newsreader et JetBrains Mono (Inter retiré).
+
+### Corrigé
+- `text-base` utilisé comme couleur (conflit avec la taille de police Tailwind).
+- Décalage de mise en page au chargement (CLS 0,46 → 0) causé par l'animation de largeur de la barre latérale.
+- Attributs ARIA interdits, dialogue sans nom accessible, contrastes insuffisants, meta description et robots.txt absents.
+
 ## [0.2.0] — 2026-11-27
 
 ### Ajouté

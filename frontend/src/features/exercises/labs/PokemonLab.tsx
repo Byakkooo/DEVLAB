@@ -6,6 +6,7 @@ import { JsonView } from "../../../components/JsonView";
 import { RequestFlow, type FlowState } from "../../../components/RequestFlow";
 import { Badge, Button, Card, CardHeader, ErrorBox, MethodBadge, StatusCode, Tabs } from "../../../components/ui";
 import { api, ApiError } from "../../../lib/api";
+import { tooltipStyle, useThemeColors } from "../../../lib/theme";
 import { formatMs } from "../../../lib/utils";
 
 type Pokemon = {
@@ -40,6 +41,7 @@ export function PokemonLab() {
   const [meta, setMeta] = useState<{ status: number; durationMs: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chart, setChart] = useState<"radar" | "bars">("radar");
+  const theme = useThemeColors();
 
   const search = async (name: string) => {
     const clean = name.trim().toLowerCase();
@@ -207,6 +209,7 @@ export function PokemonLab() {
                 </p>
                 <Tabs
                   layoutId="poke-chart"
+                  className="shrink-0"
                   value={chart}
                   onChange={setChart}
                   tabs={[
@@ -219,16 +222,16 @@ export function PokemonLab() {
                 <ResponsiveContainer width="100%" height="100%">
                   {chart === "radar" ? (
                     <RadarChart data={pokemon.stats} outerRadius="72%">
-                      <PolarGrid stroke="#253247" />
-                      <PolarAngleAxis dataKey="label" tick={{ fill: "#94A3B8", fontSize: 11 }} />
+                      <PolarGrid stroke={theme.line} />
+                      <PolarAngleAxis dataKey="label" tick={{ fill: theme.muted, fontSize: 11 }} />
                       <Radar dataKey="value" stroke={accent} fill={accent} fillOpacity={0.3} isAnimationActive />
-                      <Tooltip contentStyle={{ background: "#0F1623", border: "1px solid #253247", borderRadius: 8, fontSize: 12 }} />
+                      <Tooltip contentStyle={tooltipStyle(theme)} />
                     </RadarChart>
                   ) : (
                     <BarChart data={pokemon.stats} layout="vertical" margin={{ left: 20, right: 16 }}>
-                      <XAxis type="number" domain={[0, 255]} tick={{ fill: "#64748B", fontSize: 11 }} stroke="#253247" />
-                      <YAxis type="category" dataKey="label" tick={{ fill: "#94A3B8", fontSize: 11 }} width={90} stroke="#253247" />
-                      <Tooltip cursor={{ fill: "#ffffff08" }} contentStyle={{ background: "#0F1623", border: "1px solid #253247", borderRadius: 8, fontSize: 12 }} />
+                      <XAxis type="number" domain={[0, 255]} tick={{ fill: theme.faint, fontSize: 11 }} stroke={theme.line} />
+                      <YAxis type="category" dataKey="label" tick={{ fill: theme.muted, fontSize: 11 }} width={90} stroke={theme.line} />
+                      <Tooltip cursor={{ fill: theme.surface }} contentStyle={tooltipStyle(theme)} />
                       <Bar dataKey="value" fill={accent} radius={[0, 4, 4, 0]} />
                     </BarChart>
                   )}

@@ -1,6 +1,6 @@
 # Avancement réel
 
-_Dernière mise à jour : 27/11/2026 — session 2._
+_Dernière mise à jour : 27/11/2026 — session 3 (refonte visuelle)._
 
 ## Fait et vérifié
 
@@ -13,6 +13,9 @@ _Dernière mise à jour : 27/11/2026 — session 2._
 | Frontend (14 pages) | `tsc` sans erreur, `vite build` OK, parcours manuel de toutes les pages sans erreur console |
 | Labs 1 à 4 | Testés dans le navigateur : CatFacts, recherche Pikachu + graphiques, test de route Flask, autosauvegarde README |
 | Checklist, indices, palette Ctrl+K | Testés dans le navigateur |
+| Refonte « Carnet de laboratoire » | Toutes les pages parcourues en 1440 px et 375 px, thèmes Papier et Nuit, aucune erreur console |
+| Lighthouse 12 (réel, Chrome headless) | Bureau : performance 98–99, accessibilité 97–100, bonnes pratiques 100, SEO 100. Mobile (4G simulée) : performance 74–80 |
+| Tests frontend | 9 tests Vitest |
 | Modes Guidé / Expert | Écran d'accueil, menu, aides, glossaire au survol, étapes d'exercice et Playground vérifiés dans le navigateur, sans erreur console |
 | `start.bat` sur un poste sans `.env` | `.env` créé, dépendances installées, interface compilée, `/health` 200, pages et API vérifiées |
 
@@ -20,7 +23,8 @@ _Dernière mise à jour : 27/11/2026 — session 2._
 
 - Docker n'est pas installé sur le poste : aucun Dockerfile n'a encore été écrit (phase 5).
 - Le dépôt Git n'a pas été initialisé : à faire par vous (voir commandes ci-dessous), c'est un objectif du module.
-- Pas de tests automatisés côté frontend (envisager Vitest en phase 5).
+- Tests frontend limités à la logique pure (Vitest) : pas encore de tests de composants ni de bout en bout.
+- Performance mobile 74–80 : le JavaScript initial (~95 Ko gzip, dont Framer Motion) reste le principal coût.
 - Le bundle Monaco est lourd (~3 Mo) mais chargé uniquement à l'ouverture d'un Workspace.
 - Responsive : pensé pour un écran d'ordinateur ; vérification mobile complète prévue en phase 7.
 

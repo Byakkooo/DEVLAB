@@ -5,6 +5,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, StatusDot } fr
 import { useToast } from "../../context/Toast";
 import { api } from "../../lib/api";
 import type { ApiCheck } from "../../lib/types";
+import { tooltipStyle, useThemeColors } from "../../lib/theme";
 import { useApi } from "../../lib/useApi";
 import { formatMs, timeAgo } from "../../lib/utils";
 
@@ -19,6 +20,7 @@ const CONCEPTS = [
 
 export default function MonitoringPage() {
   const notify = useToast();
+  const theme = useThemeColors();
   const checks = useApi<ApiCheck[]>("/api/monitoring/checks?limit=200");
   const health = useApi<{ status: string; database: string; uptimeSeconds: number; time: string }>("/health");
   const [running, setRunning] = useState(false);
@@ -62,7 +64,7 @@ export default function MonitoringPage() {
     return { target, total: list.length, availability: (100 * ok.length) / list.length, avg, last: list[0], codes };
   });
 
-  const COLORS = ["#00E5A0", "#60A5FA", "#A78BFA", "#F59E0B"];
+  const COLORS = [theme.accent, theme.signal, theme.info, theme.violet];
 
   return (
     <>
@@ -123,10 +125,10 @@ export default function MonitoringPage() {
             <div className="h-72 p-4">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={series}>
-                  <CartesianGrid stroke="#1B2638" vertical={false} />
-                  <XAxis dataKey="time" tick={{ fill: "#64748B", fontSize: 10 }} stroke="#253247" />
-                  <YAxis tick={{ fill: "#64748B", fontSize: 10 }} stroke="#253247" width={40} />
-                  <Tooltip contentStyle={{ background: "#0F1623", border: "1px solid #253247", borderRadius: 8, fontSize: 12 }} />
+                  <CartesianGrid stroke={theme.lineSoft} vertical={false} />
+                  <XAxis dataKey="time" tick={{ fill: theme.faint, fontSize: 10 }} stroke={theme.line} />
+                  <YAxis tick={{ fill: theme.faint, fontSize: 10 }} stroke={theme.line} width={40} />
+                  <Tooltip contentStyle={tooltipStyle(theme)} />
                   {targets.map((t, i) => (
                     <Line key={t} type="monotone" dataKey={t} stroke={COLORS[i % COLORS.length]} strokeWidth={2} dot={{ r: 2 }} connectNulls />
                   ))}
@@ -152,18 +154,20 @@ export default function MonitoringPage() {
         </Card>
       </div>
 
-      <h2 className="mb-3 mt-8 text-sm font-medium">Comprendre la supervision</h2>
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {CONCEPTS.map(({ icon: Icon, title, text }) => (
-          <Card key={title} interactive className="p-4">
-            <div className="flex items-center gap-2">
-              <Icon className="size-4 text-info" />
-              <p className="text-sm font-medium">{title}</p>
+      <section className="mt-14 border-t border-line pt-6" aria-labelledby="concepts">
+        <p className="label-xs">Lexique</p>
+        <h2 id="concepts" className="serif mt-1 text-[26px]">
+          Comprendre la supervision
+        </h2>
+        <dl className="mt-6 grid gap-x-12 md:grid-cols-2">
+          {CONCEPTS.map(({ title, text }) => (
+            <div key={title} className="grid grid-cols-[8rem_1fr] gap-4 border-b border-line-soft py-4">
+              <dt className="serif text-[18px]">{title}</dt>
+              <dd className="text-[14px] leading-relaxed text-muted">{text}</dd>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">{text}</p>
-          </Card>
-        ))}
-      </div>
+          ))}
+        </dl>
+      </section>
     </>
   );
 }

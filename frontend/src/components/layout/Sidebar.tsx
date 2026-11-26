@@ -1,60 +1,52 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronsLeft, Rocket, Sprout } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ChevronsLeft } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
 import { usePreferences } from "../../context/Preferences";
 import { cn } from "../../lib/utils";
 import { Kbd } from "../ui";
+import { Wordmark } from "./Brand";
 import { navFor } from "./nav";
 
-export function Sidebar() {
-  const { sidebarCollapsed: collapsed, setSidebarCollapsed, guided, setLevel } = usePreferences();
+/** Contenu de la barre latérale, partagé entre la version bureau et le tiroir mobile. */
+export function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  const { guided, setLevel, setSidebarCollapsed } = usePreferences();
+  let index = 0;
 
   return (
-    <motion.aside
-      animate={{ width: collapsed ? 64 : 248 }}
-      transition={{ type: "spring", stiffness: 380, damping: 36 }}
-      className="relative z-20 flex h-full shrink-0 flex-col border-r border-line-soft bg-surface/60"
-    >
-      {/* Logo */}
-      <div className="flex h-14 items-center gap-2.5 border-b border-line-soft px-4">
-        <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-base">
-          <svg viewBox="0 0 32 32" className="size-5" aria-hidden>
-            <path d="M9 11l5 5-5 5" fill="none" stroke="#00E5A0" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M16 21h7" stroke="#60A5FA" strokeWidth="2.8" strokeLinecap="round" />
-          </svg>
-        </div>
-        <AnimatePresence initial={false}>
-          {!collapsed && (
-            <motion.div initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} className="min-w-0">
-              <p className="font-mono text-sm font-semibold tracking-wide">DEVLAB</p>
-              <p className="truncate text-[10px] text-faint">by Raphaël</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+    <div className="flex h-full flex-col">
+      <Link
+        to="/"
+        onClick={onNavigate}
+        className="flex h-16 shrink-0 items-center border-b border-line px-5"
+        aria-label="DEVLAB — page d'accueil"
+      >
+        <Wordmark compact={collapsed} />
+      </Link>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-3" aria-label="Navigation principale">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-5" aria-label="Navigation principale">
         {navFor(guided).map((section) => (
-          <div key={section.title} className="mb-4">
+          <div key={section.title} className="mb-6">
             {collapsed ? (
-              <div className="mx-2 mb-2 h-px bg-line-soft" />
+              <div className="mx-2 mb-3 h-px bg-line" />
             ) : (
-              <p className="label-xs mb-1.5 px-2.5">{section.title}</p>
+              <p className="label-xs mb-2 px-2">{section.title}</p>
             )}
-            <ul className="space-y-0.5">
+            <ul>
               {section.items.map((item) => {
+                index += 1;
+                const number = String(index).padStart(2, "0");
                 const Icon = item.icon;
                 return (
                   <li key={item.key}>
                     <NavLink
                       to={item.to}
-                      end={item.to === "/"}
+                      end={item.to === "/espace"}
+                      onClick={onNavigate}
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) =>
                         cn(
-                          "group relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
-                          isActive ? "text-fg" : "text-muted hover:bg-card/70 hover:text-fg",
+                          "group relative flex h-9 items-center gap-3 rounded-[3px] px-2 text-[14px] transition-colors",
+                          isActive ? "text-fg" : "text-muted hover:text-fg",
                         )
                       }
                     >
@@ -63,17 +55,25 @@ export function Sidebar() {
                           {isActive && (
                             <motion.span
                               layoutId="nav-active"
-                              className="absolute inset-0 rounded-md border border-line bg-card"
-                              transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                              className="absolute inset-y-1.5 -left-3 w-[3px] bg-signal"
+                              transition={{ type: "spring", stiffness: 520, damping: 42 }}
                             />
                           )}
-                          {isActive && <span className="absolute -left-2.5 top-1.5 bottom-1.5 w-0.5 rounded-r bg-accent" />}
-                          <Icon className={cn("relative size-4 shrink-0", isActive && "text-accent")} />
-                          {!collapsed && (
+                          {collapsed ? (
+                            <Icon className={cn("mx-auto size-4", isActive && "text-signal")} aria-hidden />
+                          ) : (
                             <>
-                              <span className="relative truncate">{item.label}</span>
+                              <span
+                                className={cn(
+                                  "num w-5 font-mono text-[10.5px] transition-colors",
+                                  isActive ? "text-signal" : "text-faint group-hover:text-muted",
+                                )}
+                              >
+                                {number}
+                              </span>
+                              <span className="truncate">{item.label}</span>
                               {item.plannedPhase && (
-                                <span className="relative ml-auto rounded border border-line px-1 font-mono text-[9px] text-faint">
+                                <span className="ml-auto font-mono text-[9.5px] text-faint" title={`Prévu en phase ${item.plannedPhase}`}>
                                   P{item.plannedPhase}
                                 </span>
                               )}
@@ -90,22 +90,21 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Pied : choix du mode + repli */}
-      <div className="space-y-1.5 border-t border-line-soft p-2.5">
+      <div className="space-y-2 border-t border-line p-3">
         {collapsed ? (
           <button
             onClick={() => setLevel(guided ? "expert" : "guided")}
-            title={guided ? "Mode guidé (cliquer pour le mode expert)" : "Mode expert (cliquer pour le mode guidé)"}
-            className="grid h-8 w-full place-items-center rounded-md text-muted hover:bg-card hover:text-fg"
+            title={guided ? "Mode guidé — passer en mode expert" : "Mode expert — passer en mode guidé"}
+            className="grid h-8 w-full place-items-center font-mono text-[10px] uppercase text-muted hover:text-fg"
           >
-            {guided ? <Sprout className="size-4 text-accent" /> : <Rocket className="size-4 text-violet" />}
+            {guided ? "Gui" : "Exp"}
           </button>
         ) : (
-          <div className="grid grid-cols-2 gap-1 rounded-lg border border-line-soft bg-base/60 p-1" role="radiogroup" aria-label="Mode d'affichage">
+          <div className="grid grid-cols-2 border border-line p-0.5" role="radiogroup" aria-label="Mode d'affichage">
             {([
-              ["guided", "Guidé", Sprout, "Interface simple, aides et mots expliqués"],
-              ["expert", "Expert", Rocket, "Toutes les rubriques et options"],
-            ] as const).map(([value, label, Icon, hint]) => {
+              ["guided", "Guidé", "Interface simple, aides et mots expliqués"],
+              ["expert", "Expert", "Toutes les rubriques et options"],
+            ] as const).map(([value, label, hint]) => {
               const active = guided === (value === "guided");
               return (
                 <button
@@ -114,12 +113,8 @@ export function Sidebar() {
                   aria-checked={active}
                   title={hint}
                   onClick={() => setLevel(value)}
-                  className={cn(
-                    "flex h-7 items-center justify-center gap-1.5 rounded-md text-xs transition-colors",
-                    active ? "bg-card text-fg shadow-sm" : "text-muted hover:text-fg",
-                  )}
+                  className={cn("h-7 text-[12.5px] transition-colors", active ? "bg-fg text-card" : "text-muted hover:text-fg")}
                 >
-                  <Icon className={cn("size-3.5", active && (value === "guided" ? "text-accent" : "text-violet"))} />
                   {label}
                 </button>
               );
@@ -128,10 +123,10 @@ export function Sidebar() {
         )}
         <button
           onClick={() => setSidebarCollapsed(!collapsed)}
-          className="flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted transition-colors hover:bg-card hover:text-fg"
+          className="hidden h-8 w-full items-center gap-2.5 px-2 text-[13px] text-muted transition-colors hover:text-fg md:flex"
           aria-label={collapsed ? "Déplier la barre latérale" : "Replier la barre latérale"}
         >
-          <ChevronsLeft className={cn("size-4 shrink-0 transition-transform", collapsed && "rotate-180")} />
+          <ChevronsLeft className={cn("size-4 shrink-0 transition-transform", collapsed && "mx-auto rotate-180")} aria-hidden />
           {!collapsed && (
             <>
               <span>Replier</span>
@@ -143,6 +138,21 @@ export function Sidebar() {
           )}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Barre latérale « marge de carnet » (écrans ≥ 768 px). */
+export function Sidebar() {
+  const { sidebarCollapsed: collapsed } = usePreferences();
+  return (
+    <motion.aside
+      initial={false}
+      animate={{ width: collapsed ? 68 : 252 }}
+      transition={{ type: "spring", stiffness: 380, damping: 38 }}
+      className="relative z-20 hidden h-full shrink-0 border-r border-line bg-base md:block"
+    >
+      <SidebarContent collapsed={collapsed} />
     </motion.aside>
   );
 }

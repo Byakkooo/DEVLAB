@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Badge, Button, ErrorBox, ProgressBar, Skeleton, Tabs } from "../../components/ui";
+import { Badge, Button, ErrorBox, ProgressBar, RevealText, Skeleton, Tabs } from "../../components/ui";
 import { usePreferences } from "../../context/Preferences";
 import type { ExerciseDetail } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
@@ -91,35 +91,35 @@ export default function ExerciseDetailPage() {
 
   return (
     <div>
-      <Link to="/exercises" className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg">
-        <ArrowLeft className="size-3.5" /> Tous les exercices
+      <Link to="/exercises" className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-faint hover:text-fg">
+        <ArrowLeft className="size-3.5" aria-hidden /> Exercices
       </Link>
 
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-faint">EXERCICE {String(data.number).padStart(2, "0")}</span>
+      <header className="mb-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div className="min-w-0 lg:col-span-8">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-mono text-[12px] text-signal">EX—{String(data.number).padStart(2, "0")}</span>
             <Difficulty level={data.difficulty} />
-            {!data.labAvailable && <Badge tone="warn">Lab prévu en phase {data.phase}</Badge>}
+            {!data.labAvailable && <Badge tone="warn">Laboratoire prévu en phase {data.phase}</Badge>}
           </div>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">{data.title}</h1>
-          <p className="mt-1 text-sm text-muted">{data.subtitle}</p>
+          <RevealText as="h1" text={data.title} className="display mt-3 block text-[44px] sm:text-[60px]" />
+          <p className="mt-3 text-[17px] text-muted">{data.subtitle}</p>
         </div>
-        <div className="w-64">
-          <div className="mb-1.5 flex justify-between text-xs">
-            <span className="text-muted">
+        <div className="lg:col-span-4">
+          <div className="mb-2 flex items-baseline justify-between">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
               {status === "done" ? "Terminé" : status === "in_progress" ? "En cours" : "À faire"}
             </span>
-            <span className="num font-mono">
-              {data.progress.checked}/{data.progress.total}
-              {data.progress.auto > 0 && <span className="text-accent"> · {data.progress.auto} auto</span>}
+            <span className="num font-mono text-[12px]">
+              {data.progress.checked}/{data.progress.total} étapes
+              {data.progress.auto > 0 && <span className="text-accent"> · {data.progress.auto} par test</span>}
             </span>
           </div>
-          <ProgressBar value={data.progress.percent} tone={status === "done" ? "accent" : "info"} height="h-2" />
+          <ProgressBar value={data.progress.percent} tone={status === "done" ? "accent" : "signal"} label="Progression de l'exercice" />
         </div>
-      </div>
+      </header>
 
-      <div className="sticky top-0 z-30 -mx-1 mb-5 border-b border-line-soft bg-base/90 px-1 pb-2 pt-1 backdrop-blur">
+      <div className="sticky top-0 z-30 mb-8 border-b border-line bg-base/95 backdrop-blur-sm">
         <Tabs
           tabs={guided ? guidedTabs : expertTabs}
           value={tab}
@@ -129,7 +129,7 @@ export default function ExerciseDetailPage() {
       </div>
 
       {guided && guidedCurrent && (
-        <p className="-mt-2 mb-5 max-w-3xl text-sm leading-relaxed text-muted">{guidedCurrent.help}</p>
+        <p className="-mt-4 mb-8 max-w-3xl border-l-2 border-line pl-4 text-[14.5px] leading-relaxed text-muted">{guidedCurrent.help}</p>
       )}
 
       <AnimatePresence mode="wait">
@@ -159,7 +159,7 @@ export default function ExerciseDetailPage() {
       </AnimatePresence>
 
       {guided && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-5">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
           {tab !== "indices" ? (
             <button onClick={() => goTo("indices")} className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
               Je suis bloqué → voir les indices

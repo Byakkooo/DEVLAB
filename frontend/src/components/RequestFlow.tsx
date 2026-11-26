@@ -64,7 +64,7 @@ export function RequestFlow({
   ];
 
   return (
-    <div className={cn("grid-bg relative rounded-xl border border-line bg-base/60", compact ? "p-3" : "p-5")}>
+    <div className={cn("grid-bg corners relative border border-line bg-card/50", compact ? "px-4 py-5" : "p-6")}>
       <div className="relative flex items-center justify-between">
         {nodes.map((node, index) => {
           const active =
@@ -74,14 +74,12 @@ export function RequestFlow({
           return (
             <div key={node.label} className="relative z-10 flex w-28 flex-col items-center text-center">
               <motion.div
-                animate={{
-                  borderColor: active ? (error && index === 0 ? "#EF4444" : "#00E5A0") : "#253247",
-                  scale: active ? 1.06 : 1,
-                }}
+                animate={{ scale: active ? 1.06 : 1 }}
                 transition={{ duration: 0.25 }}
                 className={cn(
-                  "grid place-items-center rounded-xl border-2 bg-card",
-                  compact ? "size-10" : "size-12",
+                  "grid place-items-center rounded-full border bg-card transition-colors duration-300",
+                  active ? (error && index === 0 ? "border-danger" : "border-signal") : "border-line",
+                  compact ? "size-11" : "size-12",
                 )}
               >
                 <Icon className={cn("size-5", active ? "text-fg" : "text-muted")} />
@@ -100,9 +98,8 @@ export function RequestFlow({
                 key={`${runId}-${step}`}
                 className={cn(
                   "absolute -top-[5px] size-[11px] rounded-full",
-                  step < 2 ? "bg-info" : error ? "bg-danger" : "bg-accent",
+                  step < 2 ? "bg-fg" : error ? "bg-danger" : "bg-signal",
                 )}
-                style={{ boxShadow: "0 0 12px currentColor" }}
                 initial={{ left: `${(hops[step].from / 2) * 100}%` }}
                 animate={{ left: `${(hops[step].to / 2) * 100}%` }}
                 transition={{ duration: 0.36, ease: "easeInOut" }}

@@ -1,0 +1,3 @@
+# DEVLAB est une application locale et pédagogique.
+User-agent: *
+Allow: /

@@ -15,7 +15,7 @@ export default function JournalPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Personal"
+        eyebrow="Personnel"
         title="Journal de développement"
         description="Historique automatique de vos actions dans DEVLAB (200 dernières). Pour vos notes rédigées, utilisez l'onglet Documentation des exercices."
       />
