@@ -1,0 +1,106 @@
+# DEVLAB — Personal DevSecOps Laboratory
+
+Laboratoire personnel d'un étudiant GCS1 (Guardia Cybersecurity School) pour l'UE DevSecOps :
+exercices du module **API (+ Git)**, outils de développement, progression et, à terme, projet fil rouge.
+
+> Application **locale et pédagogique**. Ne pas l'exposer sur Internet sans analyse de risques (voir [SECURITY.md](SECURITY.md)).
+
+## Ce qui fonctionne aujourd'hui (phases 1 et 2)
+
+| Rubrique | Contenu |
+|---|---|
+| Vue d'ensemble | Cockpit alimenté par la base : exercices, contrôles réels, activité, tâches/échéances, état des API, boucle DevSecOps cliquable |
+| Mes exercices | 9 exercices du PDF ; pour chacun : Consignes, Comprendre, Workspace, Tests, Indices, Documentation, Validation |
+| Exercices 1 à 4 | Labs interactifs : CatFacts, PokéAPI (graphiques), architecture Flask (routes lues en direct), éditeur README avec export |
+| API Playground | Client HTTP : GET/POST/PUT/PATCH/DELETE, params, headers, body JSON, Bearer, historique, favoris, collections, export, curl / Python |
+| JSON Explorer | Validation, arbre repliable, chemin → code Python |
+| Monitoring | `/health`, vérifications réelles des API, temps de réponse, historique |
+| Progression | XP, niveaux et badges calculés depuis les actions réelles |
+| Journal de développement | Historique automatique des actions |
+| Utilisation de l'IA | Journal obligatoire, export Markdown / JSON |
+| Roadmap | État réel du développement |
+
+Les rubriques non développées (Code Workspace, Terminal/Git Academy, Quality/Security/Docker Center, Pipeline,
+Knowledge, Quiz, Projet fil rouge) affichent leur **statut « Prévu — phase N »** au lieu de données simulées.
+
+## Prérequis
+
+- Python 3.12+ — `python --version`
+- Node.js 20+ et npm — `node --version`
+- Git — `git --version`
+- Docker : non requis avant la phase 5
+
+## Installation
+
+```powershell
+# 1. Configuration (une seule fois)
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_hex(32))"   # collez la valeur dans DEVLAB_SECRET_KEY
+
+# 2. Backend
+cd backend
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements-dev.txt
+cd ..
+
+# 3. Frontend
+cd frontend
+npm install
+cd ..
+```
+
+## Lancement (deux terminaux)
+
+```powershell
+# Terminal 1 — backend Flask sur http://127.0.0.1:5050
+cd backend; .\.venv\Scripts\activate; python run.py
+```
+
+```powershell
+# Terminal 2 — frontend Vite sur http://localhost:5173
+cd frontend; npm run dev
+```
+
+Ouvrez **http://localhost:5173**. Vite relaie `/api` et `/health` vers Flask.
+
+> Le backend utilise le port **5050** pour laisser le port **5000** (défaut de Flask) à votre portfolio :
+> les contrôles automatiques des exercices testent votre portfolio sur `http://127.0.0.1:5000`.
+
+## Vérifications qualité et sécurité
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m pytest          # tests (aucun appel réseau réel)
+.\.venv\Scripts\ruff check .              # lint
+.\.venv\Scripts\black --check .           # formatage
+.\.venv\Scripts\bandit -r app             # SAST
+.\.venv\Scripts\pip-audit -r requirements.txt   # SCA (dépendances)
+cd ..\frontend
+npm run typecheck                          # TypeScript
+npm run build                              # build de production
+```
+
+## Endpoints du backend
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/health` | État du backend et de la base |
+| GET | `/api/catfacts/fact` | **Exercice 3** — anecdote CatFacts |
+| GET | `/api/pokemon/<name>` | **Exercice 3** — données PokéAPI |
+| GET | `/api/exercises` · `/api/exercises/<slug>` | Liste / détail d'un exercice |
+| PUT | `/api/exercises/<slug>/checklist/<item>` | Cocher une étape |
+| POST | `/api/exercises/<slug>/hints/reveal` · `/solution/reveal` | Aide progressive |
+| GET, PUT | `/api/exercises/<slug>/docs[/<section>]` | Documentation personnelle |
+| GET, PUT, DELETE | `/api/exercises/<slug>/files[/<path>]` | Fichiers du Workspace |
+| POST, GET | `/api/exercises/<slug>/checks` · `/runs` | Contrôles automatiques réels |
+| GET | `/api/exercises/readme/export` | Export README.md |
+| GET | `/api/dashboard` · `/api/progress` · `/api/activity` · `/api/roadmap` | Cockpit |
+| CRUD | `/api/tasks` · `/api/ai-logs` | Tâches, journal IA (+ `/api/ai-logs/export`) |
+| POST, GET | `/api/monitoring/run` · `/checks` | Supervision |
+| POST, GET, PATCH, DELETE | `/api/playground/send` · `/history` · `/export` · `/config` | API Playground |
+
+## Documentation du projet
+
+[ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [PROGRESS.md](PROGRESS.md) ·
+[LEARNING.md](LEARNING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)

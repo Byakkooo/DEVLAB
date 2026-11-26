@@ -1,0 +1,54 @@
+# Roadmap DEVLAB
+
+> Source de vérité affichée dans l'application : `backend/app/content/platform.py` (`ROADMAP`).
+> Garder les deux synchronisés.
+
+## Phase 1 — Fondations ✅
+- [x] Architecture frontend / backend
+- [x] Design system et navigation (sidebar rétractable, Ctrl+K, réduction des animations)
+- [x] Dashboard dynamique
+- [x] Base SQLite et modèles
+- [x] XP, niveaux, badges (actions réelles)
+- [x] Journal d'utilisation de l'IA
+- [x] Documentation initiale
+
+## Phase 2 — Module API ✅
+- [x] Système pédagogique des exercices (7 onglets)
+- [x] Exercice 1 — CatFacts
+- [x] Exercice 2 — PokéAPI
+- [x] Exercice 3 — Routes Flask + visualiseur
+- [x] Exercice 4 — Éditeur README
+- [x] API Playground (historique, favoris, collections, curl/Python, export)
+- [x] Monitoring élémentaire + `/health`
+- [x] JSON Explorer (bonus)
+
+## Phase 3 — Exercices avancés
+- [ ] Pokémon TCG (recherche, filtres type/rareté/HP, pagination 20)
+- [ ] TMDB Movie Explorer (`services/tmdb.py`, favoris JSON, retries, tests)
+- [ ] Bank Simulator (API REST, JSON, montants en `Decimal`)
+- [ ] Secure TodoList + JWT Explorer
+- [ ] Concepteur d'API libre (exercice 9)
+
+## Phase 4 — Outils pédagogiques
+- [ ] Code Workspace autonome
+- [ ] Terminal Academy (terminal simulé)
+- [ ] Git Academy (graphe de branches, scénarios)
+- [ ] Knowledge Center, glossaire, Mes notes, Journal des erreurs
+- [ ] Quiz + simulation de jury
+- [ ] Skill Tree
+
+## Phase 5 — DevSecOps
+- [ ] Quality Center (import de rapports Pytest/Ruff/Black)
+- [ ] Security Center (Bandit, pip-audit, Gitleaks)
+- [ ] Dockerfile + Docker Compose (Docker n'est pas encore installé sur le poste)
+- [ ] Workflows GitHub Actions + publication Docker Hub conditionnelle
+- [ ] Visualisation du pipeline
+
+## Phase 6 — Projet fil rouge
+- [ ] Choix du sujet (Tamagotchi / Tavernier RPG / libre — ex. SOC Manager, à valider)
+- [ ] Kanban, backlog, répartition à 4
+- [ ] Checklist des attendus + grille d'évaluation + autoévaluation indicative
+- [ ] Préparation de la soutenance
+
+## Phase 7 — Finalisation
+- [ ] Audit du code, accessibilité, responsive, documentation finale

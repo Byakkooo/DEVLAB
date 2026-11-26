@@ -1,0 +1,82 @@
+"""Tests des routes de l'exercice 3 (CatFacts + PokéAPI) et de /health."""
+
+import requests
+
+from tests.conftest import FakeResponse
+
+
+def test_health_ok(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "ok"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_catfact_success(client, fake_get):
+    fake_get(FakeResponse(200, {"fact": "Les chats dorment beaucoup.", "length": 27}))
+    response = client.get("/api/catfacts/fact")
+    data = response.get_json()
+    assert response.status_code == 200
+    assert data["fact"] == "Les chats dorment beaucoup."
+    assert data["upstream"]["method"] == "GET"
+    assert data["upstream"]["status"] == 200
+
+
+def test_catfact_timeout_returns_504(client, fake_get):
+    fake_get(requests.Timeout())
+    response = client.get("/api/catfacts/fact")
+    assert response.status_code == 504
+    assert "timeout" in response.get_json()["error"]
+
+
+def test_catfact_network_error_returns_502(client, fake_get):
+    fake_get(requests.ConnectionError())
+    assert client.get("/api/catfacts/fact").status_code == 502
+
+
+def test_catfact_unexpected_payload(client, fake_get):
+    fake_get(FakeResponse(200, {"autre": "chose"}))
+    assert client.get("/api/catfacts/fact").status_code == 502
+
+
+POKEMON = {
+    "id": 25,
+    "name": "pikachu",
+    "height": 4,
+    "weight": 60,
+    "base_experience": 112,
+    "sprites": {"front_default": "https://img/pika.png", "other": {}},
+    "types": [{"type": {"name": "electric"}}],
+    "abilities": [{"ability": {"name": "static"}}],
+    "stats": [
+        {"base_stat": 35, "stat": {"name": "hp"}},
+        {"base_stat": 90, "stat": {"name": "speed"}},
+    ],
+}
+
+
+def test_pokemon_success(client, fake_get):
+    fake_get(FakeResponse(200, POKEMON))
+    data = client.get("/api/pokemon/Pikachu").get_json()
+    assert data["name"] == "pikachu"
+    assert data["types"] == ["electric"]
+    assert data["stats"][0] == {"key": "hp", "label": "PV", "value": 35}
+    assert data["sprite"] == "https://img/pika.png"
+
+
+def test_pokemon_not_found(client, fake_get):
+    fake_get(FakeResponse(404))
+    response = client.get("/api/pokemon/inexistant")
+    assert response.status_code == 404
+    assert "inexistant" in response.get_json()["error"]
+
+
+def test_pokemon_invalid_name_rejected_before_any_call(client, fake_get):
+    fake_get(AssertionError("aucun appel réseau ne doit partir"))
+    response = client.get("/api/pokemon/pika%3Bchu")
+    assert response.status_code == 400
+
+
+def test_module_api_has_at_most_three_routes(client):
+    data = client.get("/api/exercises/flask-routes/introspection").get_json()
+    assert 2 <= len(data["routes"]) <= data["max"] == 3

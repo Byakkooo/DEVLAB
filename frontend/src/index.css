@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens DEVLAB — palette imposée par le cahier des charges.
+   Utilisables en classes Tailwind : bg-base, bg-surface, bg-card,
+   border-line, text-fg, text-muted, text-accent, text-info, text-violet...
+------------------------------------------------------------------- */
+@theme {
+  --color-base: #080c14;
+  --color-surface: #0f1623;
+  --color-card: #141d2b;
+  --color-card-hover: #18233440;
+  --color-line: #253247;
+  --color-line-soft: #1b2638;
+  --color-accent: #00e5a0;
+  --color-info: #60a5fa;
+  --color-violet: #a78bfa;
+  --color-fg: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-faint: #64748b;
+  --color-danger: #ef4444;
+  --color-warn: #f59e0b;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", monospace;
+
+  --radius-card: 14px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-base text-fg font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+  code,
+  kbd,
+  pre {
+    @apply font-mono;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-card;
+  }
+  .label-xs {
+    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-faint;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-faint
+      transition-colors focus:border-info/60 focus:outline-none;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Halo très léger derrière les éléments « actifs » (pas de néon) */
+  .glow-accent {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent),
+      0 8px 30px -12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+  .grid-bg {
+    background-image: linear-gradient(to right, #ffffff06 1px, transparent 1px),
+      linear-gradient(to bottom, #ffffff06 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+/* Rendu Markdown (fiches, README, indices) */
+.prose-devlab {
+  @apply text-[14px] leading-relaxed text-fg/90;
+}
+.prose-devlab h1 {
+  @apply mb-3 mt-2 text-2xl font-semibold text-fg;
+}
+.prose-devlab h2 {
+  @apply mb-2 mt-6 border-b border-line pb-1 text-lg font-semibold text-fg;
+}
+.prose-devlab h3 {
+  @apply mb-2 mt-4 font-semibold text-fg;
+}
+.prose-devlab p {
+  @apply my-2;
+}
+.prose-devlab ul {
+  @apply my-2 list-disc pl-5;
+}
+.prose-devlab ol {
+  @apply my-2 list-decimal pl-5;
+}
+.prose-devlab a {
+  @apply text-info underline-offset-2 hover:underline;
+}
+.prose-devlab code {
+  @apply rounded bg-surface px-1.5 py-0.5 text-[12.5px] text-accent;
+}
+.prose-devlab pre {
+  @apply my-3 overflow-x-auto rounded-lg border border-line bg-base p-3 text-[12.5px] leading-relaxed;
+}
+.prose-devlab pre code {
+  @apply bg-transparent p-0 text-fg/90;
+}
+.prose-devlab table {
+  @apply my-3 w-full border-collapse text-sm;
+}
+.prose-devlab th,
+.prose-devlab td {
+  @apply border border-line px-3 py-1.5 text-left;
+}
+.prose-devlab th {
+  @apply bg-surface font-medium;
+}
+.prose-devlab blockquote {
+  @apply border-l-2 border-violet pl-3 text-muted;
+}
+
+/* Réduction des animations : préférence système OU réglage DEVLAB */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
