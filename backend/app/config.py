@@ -9,6 +9,8 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.getenv("DEVLAB_DATA_DIR", BASE_DIR / "data"))
+# Frontend compilé (npm run build) servi directement par Flask s'il existe.
+FRONTEND_DIST = Path(os.getenv("DEVLAB_FRONTEND_DIST", BASE_DIR.parent / "frontend" / "dist"))
 
 
 def _csv_env(name: str, default: str) -> list[str]:

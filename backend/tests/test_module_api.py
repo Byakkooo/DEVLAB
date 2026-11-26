@@ -80,3 +80,18 @@ def test_pokemon_invalid_name_rejected_before_any_call(client, fake_get):
 def test_module_api_has_at_most_three_routes(client):
     data = client.get("/api/exercises/flask-routes/introspection").get_json()
     assert 2 <= len(data["routes"]) <= data["max"] == 3
+
+
+def test_frontend_routes_and_api_404(client):
+    from app.config import FRONTEND_DIST
+
+    # Une route API inconnue reste une erreur JSON, jamais la page HTML.
+    response = client.get("/api/route-inexistante")
+    assert response.status_code == 404
+    assert "error" in response.get_json()
+    if (FRONTEND_DIST / "index.html").is_file():
+        page = client.get("/exercises/catfacts")
+        assert page.status_code == 200
+        assert b'<div id="root">' in page.data
+        assert client.get("/../backend/run.py").status_code in (200, 404)
+        assert b"create_app" not in client.get("/..%2Fbackend%2Frun.py").data

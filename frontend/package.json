@@ -2,6 +2,7 @@
   "name": "devlab-frontend",
   "private": true,
   "version": "0.1.0",
+  "author": "Raphaël",
   "type": "module",
   "scripts": {
     "dev": "vite",

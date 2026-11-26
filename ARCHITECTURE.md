@@ -71,6 +71,7 @@ validée automatiquement que si le contrôle réussit **et** que la cible n'est 
 | Flask + Blueprints | Demandé par le cours ; simple à expliquer ; un fichier par ressource |
 | SQLite + Flask-SQLAlchemy | Zéro serveur à installer ; ORM = pas d'injection SQL ; facile à migrer plus tard |
 | Contenu pédagogique en Python (pas en base) | Versionné dans Git, relisible, pas de « seed » à maintenir |
+| Flask sert `frontend/dist` | Un seul processus et une seule URL ; Vite reste disponible avec `start.ps1 -Dev` |
 | Pas de Flask-CORS | En dev, Vite relaie `/api` (même origine) ; en Docker, nginx fera de même → surface d'attaque réduite |
 | Port 5050 pour DEVLAB | Laisse 5000 au portfolio de l'étudiant pour les contrôles automatiques |
 | Tailwind CSS v4 | Configuration CSS-first (`@theme`) : la palette est déclarée une fois dans `index.css` |

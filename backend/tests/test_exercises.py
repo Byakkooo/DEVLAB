@@ -74,7 +74,8 @@ def test_invalid_filename_rejected(client):
 def test_ai_log_crud_and_validation(client):
     assert client.post("/api/ai-logs", json={"tool": "IA générative"}).status_code == 400
     created = client.post(
-        "/api/ai-logs", json={"tool": "IA générative", "request": "Expliquer GET", "date": "2026-11-25"}
+        "/api/ai-logs",
+        json={"tool": "IA générative", "request": "Expliquer GET", "date": "2026-11-25"},
     )
     assert created.status_code == 201
     export = client.get("/api/ai-logs/export?format=md").data.decode()

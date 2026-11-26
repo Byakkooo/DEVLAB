@@ -1,5 +1,7 @@
 # DEVLAB — Personal DevSecOps Laboratory
 
+**by Raphaël**
+
 Laboratoire personnel d'un étudiant GCS1 (Guardia Cybersecurity School) pour l'UE DevSecOps :
 exercices du module **API (+ Git)**, outils de développement, progression et, à terme, projet fil rouge.
 
@@ -30,39 +32,32 @@ Knowledge, Quiz, Projet fil rouge) affichent leur **statut « Prévu — phase N
 - Git — `git --version`
 - Docker : non requis avant la phase 5
 
-## Installation
+## Lancement — une seule action
+
+**Double-cliquez sur `start.bat`**, ou dans un terminal à la racine du projet :
 
 ```powershell
-# 1. Configuration (une seule fois)
-Copy-Item .env.example .env
-python -c "import secrets; print(secrets.token_hex(32))"   # collez la valeur dans DEVLAB_SECRET_KEY
-
-# 2. Backend
-cd backend
-python -m venv .venv
-.\.venv\Scripts\activate
-pip install -r requirements-dev.txt
-cd ..
-
-# 3. Frontend
-cd frontend
-npm install
-cd ..
+.\start.ps1
 ```
 
-## Lancement (deux terminaux)
+Le navigateur s'ouvre sur **http://127.0.0.1:5050**. `Ctrl+C` dans la fenêtre pour arrêter.
+
+La première fois, le script fait tout seul (quelques minutes) :
+1. crée `.env` à partir de `.env.example` avec une clé secrète aléatoire ;
+2. crée l'environnement virtuel Python et installe les dépendances ;
+3. installe les dépendances du frontend (`npm install`) ;
+4. compile l'interface, que Flask sert ensuite directement (une seule adresse, un seul processus).
+
+Les fois suivantes, il ne réinstalle que ce qui a changé et démarre en quelques secondes.
+
+### Mode développement (rechargement à chaud)
 
 ```powershell
-# Terminal 1 — backend Flask sur http://127.0.0.1:5050
-cd backend; .\.venv\Scripts\activate; python run.py
+.\start.ps1 -Dev
 ```
 
-```powershell
-# Terminal 2 — frontend Vite sur http://localhost:5173
-cd frontend; npm run dev
-```
-
-Ouvrez **http://localhost:5173**. Vite relaie `/api` et `/health` vers Flask.
+Flask s'ouvre dans une deuxième fenêtre, Vite sur **http://localhost:5173** : chaque modification du frontend
+s'affiche immédiatement.
 
 > Le backend utilise le port **5050** pour laisser le port **5000** (défaut de Flask) à votre portfolio :
 > les contrôles automatiques des exercices testent votre portfolio sur `http://127.0.0.1:5000`.

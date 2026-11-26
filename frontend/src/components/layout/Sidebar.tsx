@@ -27,7 +27,7 @@ export function Sidebar() {
           {!collapsed && (
             <motion.div initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} className="min-w-0">
               <p className="font-mono text-sm font-semibold tracking-wide">DEVLAB</p>
-              <p className="truncate text-[10px] text-faint">Personal DevSecOps Laboratory</p>
+              <p className="truncate text-[10px] text-faint">by Raphaël</p>
             </motion.div>
           )}
         </AnimatePresence>

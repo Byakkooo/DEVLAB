@@ -2,6 +2,14 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.2.0] — 2026-11-27
+
+### Ajouté
+- Lancement en une action : `start.bat` / `start.ps1` (installation automatique, `.env` avec clé aléatoire,
+  compilation, ouverture du navigateur) et mode `-Dev` avec rechargement à chaud.
+- Flask sert le frontend compilé : une seule adresse (`http://127.0.0.1:5050`).
+- Signature « by Raphaël » (barre latérale, README, métadonnées).
+
 ## [0.1.0] — 2026-11-25
 
 ### Ajouté
