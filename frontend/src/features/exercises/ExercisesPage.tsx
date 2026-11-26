@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { FlaskConical, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
+import { PageHelp } from "../../components/Guidance";
 import { Badge, Card, ErrorBox, PageHeader, ProgressBar, Skeleton, stagger } from "../../components/ui";
 import type { ExerciseSummary } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
@@ -32,6 +33,11 @@ export default function ExercisesPage() {
         title="Mes exercices"
         description="Les 9 exercices du support de cours. Chaque exercice : consignes, explications, workspace, tests réels, indices progressifs, documentation et checklist."
       />
+      <PageHelp id="exercises" title="Par où commencer ?">
+        Faites les exercices <strong>dans l'ordre</strong> : chacun s'appuie sur le précédent. Commencez par
+        l'exercice 1 (CatFacts). Les barres orange indiquent la difficulté. Les exercices marqués « Lab prévu »
+        ont déjà leurs consignes, leur espace interactif arrivera plus tard.
+      </PageHelp>
       {error && <ErrorBox message={error} onRetry={reload} />}
       {loading && !data && (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, ChevronDown, Download, Pencil, Plus, ShieldAlert, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { PageHelp } from "../../components/Guidance";
 import { Badge, Button, Card, EmptyState, ErrorBox, PageHeader, Skeleton } from "../../components/ui";
 import { useToast } from "../../context/Toast";
 import { api, downloadUrl } from "../../lib/api";
@@ -74,6 +75,12 @@ export default function AiUsagePage() {
           </>
         }
       />
+
+      <PageHelp id="ai" title="Quand remplir ce journal ?">
+        À chaque fois que vous demandez de l'aide à une IA (ChatGPT, Copilot, Mistral…) pour un exercice. Seuls
+        « IA utilisée » et « Demande effectuée » sont obligatoires : le reste peut être complété plus tard. C'est
+        demandé par l'école, et c'est très utile pour préparer l'oral.
+      </PageHelp>
 
       <Card className="mb-5 flex items-start gap-3 border-violet/30 bg-violet/5 p-4">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-violet" />

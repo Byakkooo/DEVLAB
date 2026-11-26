@@ -13,6 +13,7 @@ _Dernière mise à jour : 27/11/2026 — session 2._
 | Frontend (14 pages) | `tsc` sans erreur, `vite build` OK, parcours manuel de toutes les pages sans erreur console |
 | Labs 1 à 4 | Testés dans le navigateur : CatFacts, recherche Pikachu + graphiques, test de route Flask, autosauvegarde README |
 | Checklist, indices, palette Ctrl+K | Testés dans le navigateur |
+| Modes Guidé / Expert | Écran d'accueil, menu, aides, glossaire au survol, étapes d'exercice et Playground vérifiés dans le navigateur, sans erreur console |
 | `start.bat` sur un poste sans `.env` | `.env` créé, dépendances installées, interface compilée, `/health` 200, pages et API vérifiées |
 
 ## Non fait / limites connues

@@ -1,5 +1,6 @@
 import { Braces, CircleCheck, CircleX, Search, WandSparkles } from "lucide-react";
 import { useMemo, useState } from "react";
+import { PageHelp, Term } from "../../components/Guidance";
 import { JsonView } from "../../components/JsonView";
 import { Badge, Button, Card, CardHeader, PageHeader } from "../../components/ui";
 
@@ -65,6 +66,11 @@ export default function JsonExplorerPage() {
         title="JSON Explorer"
         description="Collez une réponse d'API : validation, arborescence repliable et traduction d'un chemin en code Python. Tout se passe dans votre navigateur."
       />
+      <PageHelp id="json" title="Apprendre à lire une réponse d'API">
+        Les API répondent en <Term>JSON</Term>. Collez une réponse à gauche (ou gardez l'exemple). À droite, tapez un
+        chemin comme <code>types[0].type.name</code> : DEVLAB affiche la valeur trouvée et le code Python qui permet de
+        la récupérer.
+      </PageHelp>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="flex flex-col">
           <CardHeader

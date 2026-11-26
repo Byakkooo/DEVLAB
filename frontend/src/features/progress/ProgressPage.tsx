@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Award, Info, Lock, Target, TrendingUp } from "lucide-react";
+import { PageHelp } from "../../components/Guidance";
 import { AnimatedNumber, Card, CardHeader, ErrorBox, PageHeader, ProgressBar, Skeleton, stagger } from "../../components/ui";
 import type { ProgressSummary } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
@@ -26,6 +27,11 @@ export default function ProgressPage() {
         title="Progression"
         description="XP, niveaux et badges sont recalculés à chaque visite à partir de vos actions réelles en base de données."
       />
+      <PageHelp id="progress" title="Comment gagner de l'XP ?">
+        En avançant dans les exercices : chaque étape cochée rapporte de l'XP, et un exercice terminé rapporte un
+        bonus. Le barème est affiché à droite. Prenez votre temps : la progression récompense le travail réel, pas la
+        vitesse.
+      </PageHelp>
       <motion.div variants={stagger.container} initial="hidden" animate="show" className="space-y-5">
         <motion.div variants={stagger.item} className="grid gap-5 lg:grid-cols-[1fr_380px]">
           <Card className="p-6">

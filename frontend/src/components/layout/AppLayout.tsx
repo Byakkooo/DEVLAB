@@ -6,8 +6,9 @@ import { usePreferences } from "../../context/Preferences";
 import { useApi } from "../../lib/useApi";
 import { Kbd, StatusDot } from "../ui";
 import { CommandPalette } from "./CommandPalette";
-import { ALL_NAV_ITEMS } from "./nav";
+import { navItemsFor } from "./nav";
 import { Sidebar } from "./Sidebar";
+import { WelcomeDialog } from "./WelcomeDialog";
 
 type Health = { status: string; database: string };
 
@@ -15,7 +16,8 @@ export function AppLayout() {
   const location = useLocation();
   const outlet = useOutlet(); // capturé : la page sortante garde son contenu pendant l'animation
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const { sidebarCollapsed, setSidebarCollapsed } = usePreferences();
+  const { sidebarCollapsed, setSidebarCollapsed, guided } = usePreferences();
+  const navItems = navItemsFor(guided);
   const health = useApi<Health>("/health");
 
   // Raccourcis clavier globaux
@@ -41,9 +43,8 @@ export function AppLayout() {
   }, [health.reload]);
 
   const current =
-    ALL_NAV_ITEMS.find((item) => item.to !== "/" && location.pathname.startsWith(item.to)) ??
-    (location.pathname.startsWith("/exercises") ? ALL_NAV_ITEMS.find((i) => i.key === "exercises") : undefined) ??
-    ALL_NAV_ITEMS[0];
+    navItems.find((item) => item.to !== "/" && location.pathname.startsWith(item.to)) ??
+    (location.pathname === "/" ? navItems[0] : undefined);
 
   const backendOk = health.data?.status === "ok";
 
@@ -54,7 +55,7 @@ export function AppLayout() {
         <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line-soft bg-base/80 px-6 backdrop-blur">
           <p className="truncate text-sm text-muted">
             DEVLAB <span className="mx-1.5 text-faint">/</span>
-            <span className="text-fg">{current.label}</span>
+            <span className="text-fg">{current?.label ?? "Page"}</span>
           </p>
           <button
             onClick={() => setPaletteOpen(true)}
@@ -92,6 +93,7 @@ export function AppLayout() {
         </main>
       </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <WelcomeDialog />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Cat, Clock, Quote } from "lucide-react";
 import { useState } from "react";
+import { Term } from "../../../components/Guidance";
 import { JsonView } from "../../../components/JsonView";
 import { RequestFlow, type FlowState } from "../../../components/RequestFlow";
 import { Badge, Button, Card, CardHeader, ErrorBox, MethodBadge, StatusCode, Tabs } from "../../../components/ui";
@@ -130,9 +131,15 @@ export function CatFactsLab() {
             <p className="text-sm text-faint">Cliquez sur « Cat Facts » pour voir la réponse.</p>
           )}
           <div className="mt-4 flex flex-wrap gap-1.5">
-            <Badge>GET = lire une ressource</Badge>
-            <Badge>200 = OK</Badge>
-            <Badge>JSON → dict Python</Badge>
+            <Badge>
+              <Term>GET</Term> = lire une ressource
+            </Badge>
+            <Badge>
+              200 = OK (<Term>code de statut</Term>)
+            </Badge>
+            <Badge>
+              <Term>JSON</Term> → dict Python
+            </Badge>
           </div>
         </div>
       </Card>

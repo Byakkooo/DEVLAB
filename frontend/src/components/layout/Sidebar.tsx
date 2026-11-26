@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronsLeft } from "lucide-react";
+import { ChevronsLeft, Rocket, Sprout } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { usePreferences } from "../../context/Preferences";
 import { cn } from "../../lib/utils";
 import { Kbd } from "../ui";
-import { NAV } from "./nav";
+import { navFor } from "./nav";
 
 export function Sidebar() {
-  const { sidebarCollapsed: collapsed, setSidebarCollapsed } = usePreferences();
+  const { sidebarCollapsed: collapsed, setSidebarCollapsed, guided, setLevel } = usePreferences();
 
   return (
     <motion.aside
@@ -35,7 +35,7 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-3" aria-label="Navigation principale">
-        {NAV.map((section) => (
+        {navFor(guided).map((section) => (
           <div key={section.title} className="mb-4">
             {collapsed ? (
               <div className="mx-2 mb-2 h-px bg-line-soft" />
@@ -90,8 +90,42 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Pied */}
-      <div className="border-t border-line-soft p-2.5">
+      {/* Pied : choix du mode + repli */}
+      <div className="space-y-1.5 border-t border-line-soft p-2.5">
+        {collapsed ? (
+          <button
+            onClick={() => setLevel(guided ? "expert" : "guided")}
+            title={guided ? "Mode guidé (cliquer pour le mode expert)" : "Mode expert (cliquer pour le mode guidé)"}
+            className="grid h-8 w-full place-items-center rounded-md text-muted hover:bg-card hover:text-fg"
+          >
+            {guided ? <Sprout className="size-4 text-accent" /> : <Rocket className="size-4 text-violet" />}
+          </button>
+        ) : (
+          <div className="grid grid-cols-2 gap-1 rounded-lg border border-line-soft bg-base/60 p-1" role="radiogroup" aria-label="Mode d'affichage">
+            {([
+              ["guided", "Guidé", Sprout, "Interface simple, aides et mots expliqués"],
+              ["expert", "Expert", Rocket, "Toutes les rubriques et options"],
+            ] as const).map(([value, label, Icon, hint]) => {
+              const active = guided === (value === "guided");
+              return (
+                <button
+                  key={value}
+                  role="radio"
+                  aria-checked={active}
+                  title={hint}
+                  onClick={() => setLevel(value)}
+                  className={cn(
+                    "flex h-7 items-center justify-center gap-1.5 rounded-md text-xs transition-colors",
+                    active ? "bg-card text-fg shadow-sm" : "text-muted hover:text-fg",
+                  )}
+                >
+                  <Icon className={cn("size-3.5", active && (value === "guided" ? "text-accent" : "text-violet"))} />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <button
           onClick={() => setSidebarCollapsed(!collapsed)}
           className="flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted transition-colors hover:bg-card hover:text-fg"

@@ -6,19 +6,21 @@ import { useApi } from "../../lib/useApi";
 import type { ExerciseSummary } from "../../lib/types";
 import { cn } from "../../lib/utils";
 import { Kbd } from "../ui";
-import { ALL_NAV_ITEMS } from "./nav";
+import { usePreferences } from "../../context/Preferences";
+import { navItemsFor } from "./nav";
 
 type Command = { id: string; label: string; hint: string; to: string; icon: typeof FileCode; group: string };
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
+  const { guided } = usePreferences();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const { data: exercises } = useApi<ExerciseSummary[]>(open ? "/api/exercises" : null);
 
   const commands = useMemo<Command[]>(() => {
-    const pages = ALL_NAV_ITEMS.map((item) => ({
+    const pages = navItemsFor(guided).map((item) => ({
       id: item.key,
       label: item.label,
       hint: item.plannedPhase ? `Prévu — phase ${item.plannedPhase}` : "Page",
@@ -35,7 +37,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       group: "Exercices",
     }));
     return [...pages, ...exerciseCommands];
-  }, [exercises]);
+  }, [exercises, guided]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -1,4 +1,4 @@
-import { Keyboard, Monitor, ShieldCheck, Sparkles } from "lucide-react";
+import { Keyboard, Lightbulb, Monitor, Rocket, ShieldCheck, Sparkles, Sprout } from "lucide-react";
 import { Card, CardHeader, Kbd, PageHeader } from "../../components/ui";
 import { usePreferences } from "../../context/Preferences";
 import { cn } from "../../lib/utils";
@@ -25,11 +25,52 @@ const SHORTCUTS = [
 ] as const;
 
 export default function SettingsPage() {
-  const { reducedMotion, setReducedMotion, sidebarCollapsed, setSidebarCollapsed } = usePreferences();
+  const { reducedMotion, setReducedMotion, sidebarCollapsed, setSidebarCollapsed, guided, setLevel } = usePreferences();
+  const resetHelp = () => {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith("devlab.help."))
+      .forEach((key) => localStorage.removeItem(key));
+    window.location.reload();
+  };
   return (
     <>
       <PageHeader eyebrow="Personal" title="Paramètres" description="Préférences d'affichage, enregistrées dans ce navigateur." />
       <div className="grid max-w-4xl gap-5">
+        <Card>
+          <CardHeader title="Mode d'affichage" icon={Lightbulb} subtitle="Les exercices et outils sont les mêmes dans les deux modes" />
+          <div className="grid gap-3 p-5 sm:grid-cols-2">
+            {([
+              ["guided", Sprout, "Guidé", "Menu réduit à l'essentiel, aides sur chaque page, mots techniques expliqués au survol, exercices en étapes numérotées."],
+              ["expert", Rocket, "Expert", "Toutes les rubriques, toutes les options (headers, collections, statistiques), aucune aide affichée."],
+            ] as const).map(([value, Icon, title, text]) => {
+              const active = guided === (value === "guided");
+              return (
+                <button
+                  key={value}
+                  onClick={() => setLevel(value)}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors",
+                    active ? "border-accent/60 bg-accent/5" : "border-line hover:border-faint/60",
+                  )}
+                >
+                  <Icon className={cn("mt-0.5 size-5 shrink-0", active ? "text-accent" : "text-muted")} />
+                  <span>
+                    <span className="block text-sm font-medium">{title}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted">{text}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {guided && (
+            <div className="border-t border-line-soft px-5 py-3">
+              <button onClick={resetHelp} className="text-xs text-muted underline-offset-2 hover:text-fg hover:underline">
+                Réafficher toutes les aides masquées
+              </button>
+            </div>
+          )}
+        </Card>
         <Card>
           <CardHeader title="Affichage" icon={Monitor} />
           <div className="divide-y divide-line-soft">

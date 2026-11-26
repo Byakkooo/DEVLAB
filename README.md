@@ -7,6 +7,16 @@ exercices du module **API (+ Git)**, outils de développement, progression et, �
 
 > Application **locale et pédagogique**. Ne pas l'exposer sur Internet sans analyse de risques (voir [SECURITY.md](SECURITY.md)).
 
+## Pour tous les niveaux
+
+Au premier lancement, DEVLAB demande votre niveau :
+- **Mode guidé** (débutants) : menu réduit à l'essentiel, une aide sur chaque page, les mots techniques
+  expliqués au survol, chaque exercice découpé en 5 étapes (Consigne → Comprendre → Essayer → Tester → Valider).
+- **Mode expert** (à l'aise) : toutes les rubriques et toutes les options, sans aides.
+
+Les exercices, les tests et la progression sont **identiques** dans les deux modes. On change de mode à tout
+moment en bas de la barre latérale.
+
 ## Ce qui fonctionne aujourd'hui (phases 1 et 2)
 
 | Rubrique | Contenu |

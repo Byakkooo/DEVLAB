@@ -154,3 +154,31 @@ export const NAV: NavSection[] = [
 ];
 
 export const ALL_NAV_ITEMS = NAV.flatMap((section) => section.items);
+
+/**
+ * Navigation du mode guidé : peu d'entrées, mots simples, uniquement ce qui est utilisable.
+ * Toutes les autres rubriques restent accessibles en mode expert.
+ */
+const GUIDED_LABELS: Record<string, string> = {
+  overview: "Accueil",
+  exercises: "Mes exercices",
+  playground: "Tester une API",
+  json: "Lire du JSON",
+  progress: "Ma progression",
+  ai: "Mon journal IA",
+  settings: "Paramètres",
+};
+
+const byKey = (key: string) => {
+  const item = ALL_NAV_ITEMS.find((i) => i.key === key)!;
+  return { ...item, label: GUIDED_LABELS[key] ?? item.label };
+};
+
+export const GUIDED_NAV: NavSection[] = [
+  { title: "Apprendre", items: [byKey("overview"), byKey("exercises")] },
+  { title: "Pratiquer", items: [byKey("playground"), byKey("json")] },
+  { title: "Moi", items: [byKey("progress"), byKey("ai"), byKey("settings")] },
+];
+
+export const navFor = (guided: boolean) => (guided ? GUIDED_NAV : NAV);
+export const navItemsFor = (guided: boolean) => navFor(guided).flatMap((section) => section.items);

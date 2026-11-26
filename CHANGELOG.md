@@ -5,6 +5,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [0.2.0] — 2026-11-27
 
 ### Ajouté
+- Deux modes d'affichage, au choix dès le premier lancement et modifiables à tout moment :
+  **Guidé** (menu réduit, aides par page, mots techniques expliqués au survol, exercices en 5 étapes
+  numérotées avec bouton « Étape suivante », options avancées masquées) et **Expert** (interface complète).
 - Lancement en une action : `start.bat` / `start.ps1` (installation automatique, `.env` avec clé aléatoire,
   compilation, ouverture du navigateur) et mode `-Dev` avec rechargement à chaud.
 - Flask sert le frontend compilé : une seule adresse (`http://127.0.0.1:5050`).

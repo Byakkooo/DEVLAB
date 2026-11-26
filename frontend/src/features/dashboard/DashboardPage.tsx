@@ -31,6 +31,8 @@ import {
   StatusDot,
   stagger,
 } from "../../components/ui";
+import { PageHelp, Term } from "../../components/Guidance";
+import { usePreferences } from "../../context/Preferences";
 import { useToast } from "../../context/Toast";
 import { api } from "../../lib/api";
 import type { Dashboard } from "../../lib/types";
@@ -45,6 +47,8 @@ export function DashboardPage() {
   const { data, error, loading, reload } = useApi<Dashboard>("/api/dashboard");
   const notify = useToast();
   const [checking, setChecking] = useState(false);
+  const [showLoop, setShowLoop] = useState(false);
+  const { guided } = usePreferences();
 
   const runMonitoring = async () => {
     setChecking(true);
@@ -69,30 +73,52 @@ export function DashboardPage() {
 
   return (
     <motion.div variants={stagger.container} initial="hidden" animate="show" className="space-y-5">
+      <PageHelp id="dashboard" title="Bienvenue ! Ici, c'est votre tableau de bord.">
+        Il résume où vous en êtes. Le plus simple : cliquez sur le bouton vert <strong>Continuer</strong>, il vous
+        emmène directement à l'exercice à faire. Les mots soulignés en pointillés s'expliquent quand on passe la souris
+        dessus, par exemple <Term>API</Term>.
+      </PageHelp>
       {/* En-tête + niveau */}
       <motion.div variants={stagger.item} className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <Card className="relative overflow-hidden p-6">
           <div className="grid-bg absolute inset-0 opacity-60" aria-hidden />
           <div className="relative">
             <p className="label-xs">Module en cours · {data.module.title}</p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-              Cockpit <span className="text-accent">DevSecOps</span>
-            </h1>
-            <p className="mt-1.5 max-w-xl text-sm text-muted">
-              Toutes les valeurs ci-dessous sont calculées à partir de vos actions réelles : cases cochées, contrôles
-              exécutés, journal IA. Rien n'est simulé.
-            </p>
+            {guided ? (
+              <>
+                <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+                  {summary.done === 0 && summary.inProgress === 0 ? "Prêt à commencer ?" : "Content de vous revoir !"}
+                </h1>
+                <p className="mt-1.5 max-w-xl text-sm text-muted">
+                  {nextExercise
+                    ? `Votre prochaine étape : l'exercice ${nextExercise.number}, « ${nextExercise.title} ». Un exercice à la fois, à votre rythme.`
+                    : "Tous les exercices disponibles sont terminés. Bravo !"}
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+                  Cockpit <span className="text-accent">DevSecOps</span>
+                </h1>
+                <p className="mt-1.5 max-w-xl text-sm text-muted">
+                  Toutes les valeurs ci-dessous sont calculées à partir de vos actions réelles : cases cochées, contrôles
+                  exécutés, journal IA. Rien n'est simulé.
+                </p>
+              </>
+            )}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {nextExercise && (
                 <Link to={`/exercises/${nextExercise.slug}`}>
                   <Button variant="primary" icon={ArrowRight}>
-                    Continuer : Ex{nextExercise.number} {nextExercise.title}
+                    {guided ? "Continuer" : `Continuer : Ex${nextExercise.number} ${nextExercise.title}`}
                   </Button>
                 </Link>
               )}
-              <Link to="/playground">
-                <Button>Ouvrir l'API Playground</Button>
-              </Link>
+              {!guided && (
+                <Link to="/playground">
+                  <Button>Ouvrir l'API Playground</Button>
+                </Link>
+              )}
             </div>
             <div className="mt-6 max-w-md">
               <div className="mb-1.5 flex justify-between text-xs">
@@ -139,14 +165,35 @@ export function DashboardPage() {
       </motion.div>
 
       {/* KPI */}
-      <motion.div variants={stagger.item} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <motion.div variants={stagger.item} className={guided ? "grid grid-cols-2 gap-4" : "grid grid-cols-2 gap-4 lg:grid-cols-4"}>
         <Kpi icon={CircleCheck} label="Exercices terminés" value={summary.done} suffix={` / ${summary.total}`} tone="text-accent" />
         <Kpi icon={ListChecks} label="Exercices en cours" value={summary.inProgress} tone="text-info" />
+        {!guided && (
+          <>
         <Kpi icon={FlaskConical} label="Contrôles réussis" value={summary.tests.passed} tone="text-accent" hint="Résultats réels enregistrés" />
         <Kpi icon={CircleX} label="Contrôles échoués" value={summary.tests.failed} tone="text-danger" hint="Résultats réels enregistrés" />
+          </>
+        )}
       </motion.div>
 
       {/* Boucle DevSecOps */}
+      {guided && !showLoop ? (
+        <motion.div variants={stagger.item}>
+          <button
+            onClick={() => setShowLoop(true)}
+            className="card flex w-full items-center gap-3 p-4 text-left transition-colors hover:border-faint/50"
+          >
+            <Workflow className="size-5 text-violet" />
+            <span className="flex-1">
+              <span className="block text-sm font-medium">Pour aller plus loin : la boucle DevSecOps</span>
+              <span className="text-xs text-muted">
+                Les 8 étapes de la vie d'un logiciel, et où se situent vos exercices. Facultatif pour débuter.
+              </span>
+            </span>
+            <ArrowRight className="size-4 text-faint" />
+          </button>
+        </motion.div>
+      ) : (
       <motion.div variants={stagger.item}>
         <Card>
           <CardHeader
@@ -159,6 +206,7 @@ export function DashboardPage() {
           </div>
         </Card>
       </motion.div>
+      )}
 
       <motion.div variants={stagger.item} className="grid gap-5 lg:grid-cols-3">
         {/* Exercices */}
@@ -215,10 +263,11 @@ export function DashboardPage() {
         </Card>
       </motion.div>
 
-      <motion.div variants={stagger.item} className="grid gap-5 lg:grid-cols-3">
+      <motion.div variants={stagger.item} className={guided ? "grid gap-5 lg:grid-cols-2" : "grid gap-5 lg:grid-cols-3"}>
         <TasksCard tasks={data.tasks} onChange={reload} />
 
         {/* État des API */}
+        {!guided && (
         <Card>
           <CardHeader
             title="État des API"
@@ -250,6 +299,7 @@ export function DashboardPage() {
             </ul>
           )}
         </Card>
+        )}
 
         {/* Compétences + statuts honnêtes */}
         <Card>
@@ -272,6 +322,7 @@ export function DashboardPage() {
         </Card>
       </motion.div>
 
+      {!guided && (
       <motion.div variants={stagger.item} className="grid gap-4 md:grid-cols-3">
         <StatusTile
           icon={FlagTriangleRight}
@@ -287,8 +338,9 @@ export function DashboardPage() {
         />
         <StatusTile icon={Clock} title="Temps de travail" value="Non mesuré" detail="Aucune mesure fiable n'est encore enregistrée." />
       </motion.div>
+      )}
 
-      {data.recentRuns.length > 0 && (
+      {!guided && data.recentRuns.length > 0 && (
         <motion.div variants={stagger.item}>
           <Card>
             <CardHeader title="Derniers contrôles automatiques" icon={FlaskConical} />

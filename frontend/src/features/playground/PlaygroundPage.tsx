@@ -24,6 +24,8 @@ import {
   StatusCode,
   Tabs,
 } from "../../components/ui";
+import { PageHelp, Term } from "../../components/Guidance";
+import { usePreferences } from "../../context/Preferences";
 import { useToast } from "../../context/Toast";
 import { api, ApiError, downloadUrl } from "../../lib/api";
 import type { HistoryEntry, KeyValue, PlaygroundResponse } from "../../lib/types";
@@ -76,6 +78,9 @@ export default function PlaygroundPage() {
   const [error, setError] = useState<string | null>(null);
   const [sideTab, setSideTab] = useState<"history" | "favorites" | "collections">("history");
   const [copied, setCopied] = useState(false);
+  const { guided } = usePreferences();
+  const [advanced, setAdvanced] = useState(false);
+  const simple = guided && !advanced;
   const history = useApi<HistoryEntry[]>("/api/playground/history");
   const config = useApi<{ allowedHosts: string[]; allowedLocalPorts: number[]; timeoutSeconds: number }>(
     "/api/playground/config",
@@ -160,15 +165,35 @@ export default function PlaygroundPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Development"
-        title="API Playground"
-        description="Client HTTP intégré, façon Postman. Les requêtes partent du backend Flask, limitées à une liste blanche d'API pour éviter tout proxy ouvert (SSRF)."
+        eyebrow={simple ? "Pratiquer" : "Development"}
+        title={simple ? "Tester une API" : "API Playground"}
+        description={
+          simple
+            ? "Envoyez une vraie requête à une API et regardez ce qu'elle répond."
+            : "Client HTTP intégré, façon Postman. Les requêtes partent du backend Flask, limitées à une liste blanche d'API pour éviter tout proxy ouvert (SSRF)."
+        }
         actions={
+          !simple && 
           <Button icon={Download} onClick={() => downloadUrl("/api/playground/export")}>
             Exporter les collections
           </Button>
         }
       />
+
+      <PageHelp id="playground" title="Envoyer une requête à une API, en 3 gestes">
+        <ol className="list-decimal space-y-0.5 pl-5">
+          <li>
+            Cliquez sur un exemple, comme <strong>CatFacts</strong> : la méthode et l'<Term>URL</Term> se remplissent.
+          </li>
+          <li>
+            Cliquez sur <strong>Envoyer</strong>. <Term>GET</Term> veut dire « lire une information ».
+          </li>
+          <li>
+            Lisez la <Term>réponse</Term> en bas : un <Term>code de statut</Term> (200 = OK) et des données en{" "}
+            <Term>JSON</Term>. L'onglet « Code Python » montre comment faire la même chose avec <Term>requests</Term>.
+          </li>
+        </ol>
+      </PageHelp>
 
       <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
         <div className="min-w-0 space-y-4">
@@ -208,6 +233,7 @@ export default function PlaygroundPage() {
                   {preset.label}
                 </button>
               ))}
+              {!simple && (
               <input
                 value={collection}
                 onChange={(e) => setCollection(e.target.value)}
@@ -215,6 +241,15 @@ export default function PlaygroundPage() {
                 className="input ml-auto h-7 w-44 py-0.5 text-xs"
                 aria-label="Collection"
               />
+              )}
+              {guided && (
+                <button
+                  onClick={() => setAdvanced(!advanced)}
+                  className="ml-auto text-[11px] text-muted underline-offset-2 hover:text-fg hover:underline"
+                >
+                  {advanced ? "Masquer les options avancées" : "Options avancées (headers, jeton, collections)"}
+                </button>
+              )}
             </div>
           </Card>
 
@@ -225,16 +260,27 @@ export default function PlaygroundPage() {
                 layoutId="req-tab"
                 value={reqTab}
                 onChange={setReqTab}
-                tabs={[
-                  { key: "params", label: "Params", count: draft.params.filter((p) => p.key).length },
-                  { key: "headers", label: "Headers", count: draft.headers.filter((p) => p.key).length },
-                  { key: "body", label: "Body" },
-                  { key: "auth", label: "Auth" },
-                  { key: "code", label: "Code" },
-                ]}
+                tabs={
+                  simple
+                    ? [
+                        { key: "params", label: "Paramètres", count: draft.params.filter((p) => p.key).length },
+                        { key: "body", label: "Données envoyées" },
+                        { key: "code", label: "Code Python / curl" },
+                      ]
+                    : [
+                        { key: "params", label: "Params", count: draft.params.filter((p) => p.key).length },
+                        { key: "headers", label: "Headers", count: draft.headers.filter((p) => p.key).length },
+                        { key: "body", label: "Body" },
+                        { key: "auth", label: "Auth" },
+                        { key: "code", label: "Code" },
+                      ]
+                }
               />
             </div>
             <div className="p-4">
+              {simple && (reqTab === "headers" || reqTab === "auth") && (
+                <p className="text-sm text-faint">Option avancée masquée en mode guidé.</p>
+              )}
               {reqTab === "params" && (
                 <>
                   <KeyValueEditor items={draft.params} onChange={(params) => set({ params })} keyPlaceholder="paramètre" />
@@ -391,7 +437,7 @@ export default function PlaygroundPage() {
                 tabs={[
                   { key: "history", label: "Historique" },
                   { key: "favorites", label: "Favoris" },
-                  { key: "collections", label: "Collections" },
+                  ...(simple ? [] : [{ key: "collections" as const, label: "Collections" }]),
                 ]}
               />
             </div>
@@ -425,7 +471,7 @@ export default function PlaygroundPage() {
             </div>
           </Card>
 
-          {config.data && (
+          {!simple && config.data && (
             <Card className="p-4">
               <p className="label-xs mb-2 flex items-center gap-1.5">
                 <ShieldCheck className="size-3.5 text-accent" /> Cibles autorisées
