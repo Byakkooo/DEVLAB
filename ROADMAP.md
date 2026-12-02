@@ -40,8 +40,9 @@
 ## Phase 5 — DevSecOps
 - [ ] Quality Center (import de rapports Pytest/Ruff/Black)
 - [ ] Security Center (Bandit, pip-audit, Gitleaks)
-- [ ] Dockerfile + Docker Compose (Docker n'est pas encore installé sur le poste)
-- [ ] Workflows GitHub Actions + publication Docker Hub conditionnelle
+- [ ] Dockerfile + Docker Compose — écrits, en attente du premier passage de la CI (Docker non installable sur le poste de dev)
+- [ ] Workflow GitHub Actions : tests, qualité, sécurité, essai du conteneur — écrit, pas encore exécuté
+- [ ] Publication Docker Hub conditionnelle (secrets GitHub)
 - [ ] Visualisation du pipeline
 
 ## Phase 6 — Projet fil rouge

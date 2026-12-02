@@ -23,6 +23,14 @@ Internet) sans une analyse de risques préalable.
 | Dépendances vulnérables | Versions épinglées ; `pip-audit` disponible (CI en phase 5) | `requirements.txt` |
 | Scripts tiers | Monaco et polices embarqués localement (pas de CDN) | frontend |
 
+## Conteneur Docker
+
+- Port publié uniquement sur `127.0.0.1` : DEVLAB n'est pas joignable depuis le réseau local.
+- Processus non-root (`uid 10001`), système de fichiers en lecture seule (`read_only`), `cap_drop: ALL`,
+  `no-new-privileges` ; seul `/data` (volume) et `/tmp` (tmpfs) sont inscriptibles.
+- Image sans Node, sans tests, sans `.env` (`.dockerignore`) ; la clé secrète est générée dans le volume.
+- `host.docker.internal` n'est joignable que sur les ports de `PLAYGROUND_ALLOWED_LOCAL_PORTS`.
+
 ## Limites connues (assumées)
 
 - Pas d'authentification : toute personne ayant accès à `127.0.0.1:5050` sur la machine peut lire/modifier les données.

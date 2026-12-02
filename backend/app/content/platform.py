@@ -60,8 +60,9 @@ ROADMAP = [
         "items": [
             ("Quality Center (import rapports Pytest/Ruff/Black)", "planned"),
             ("Security Center (Bandit, pip-audit, Gitleaks)", "planned"),
-            ("Dockerfile + Docker Compose", "planned"),
-            ("Workflows GitHub Actions", "planned"),
+            ("Dockerfile + Docker Compose", "in_progress"),
+            ("Workflow GitHub Actions (tests, sécurité, conteneur)", "in_progress"),
+            ("Publication Docker Hub", "planned"),
             ("Visualisation du pipeline CI/CD", "planned"),
         ],
     },
@@ -109,7 +110,7 @@ DEVSECOPS_LOOP = [
         "definition": "Assembler l'application : dépendances, formatage, image.",
         "goal": "Obtenir un livrable reproductible, identique chez tout le monde.",
         "tools": ["venv + requirements.txt", "Black", "Ruff", "Docker"],
-        "project": "Environnement virtuel, requirements.txt, futur Dockerfile.",
+        "project": "Environnement virtuel, requirements.txt, Dockerfile en deux étapes.",
     },
     {
         "key": "test",

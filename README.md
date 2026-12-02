@@ -36,30 +36,48 @@ moment en bas de la barre latérale.
 Les rubriques non développées (Code Workspace, Terminal/Git Academy, Quality/Security/Docker Center, Pipeline,
 Knowledge, Quiz, Projet fil rouge) affichent leur **statut « Prévu — phase N »** au lieu de données simulées.
 
-## Prérequis
+## Lancement
 
-- Python 3.12+ — `python --version`
-- Node.js 20+ et npm — `node --version`
-- Git — `git --version`
-- Docker : non requis avant la phase 5
+### Avec Docker (recommandé : Windows, macOS et Linux)
 
-## Lancement — une seule action
+Seul prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou Docker Engine sous Linux), démarré.
 
-**Double-cliquez sur `start.bat`**, ou dans un terminal à la racine du projet :
-
-```powershell
-.\start.ps1
+```bash
+git clone https://github.com/Byakkooo/DEVLAB.git
+cd DEVLAB
+docker compose up -d --build
 ```
 
-Le navigateur s'ouvre sur **http://127.0.0.1:5050**. `Ctrl+C` dans la fenêtre pour arrêter.
+Ouvrez **http://localhost:5050**. La première construction prend quelques minutes, les suivantes quelques secondes.
 
-La première fois, le script fait tout seul (quelques minutes) :
-1. crée `.env` à partir de `.env.example` avec une clé secrète aléatoire ;
-2. crée l'environnement virtuel Python et installe les dépendances ;
-3. installe les dépendances du frontend (`npm install`) ;
-4. compile l'interface, que Flask sert ensuite directement (une seule adresse, un seul processus).
+| Action | Commande |
+|---|---|
+| Voir les journaux | `docker compose logs -f` |
+| Arrêter (données conservées) | `docker compose down` |
+| Mettre à jour après un `git pull` | `docker compose up -d --build` |
+| Tout effacer, données comprises | `docker compose down -v` |
 
-Les fois suivantes, il ne réinstalle que ce qui a changé et démarre en quelques secondes.
+Ce que fait le conteneur :
+- une seule image : Node compile l'interface, puis une image Python minimale la sert avec Gunicorn ;
+- vos données (base SQLite et clé secrète générée au premier lancement) vivent dans le volume `devlab-data` ;
+- le port n'est ouvert que sur votre machine (`127.0.0.1:5050`), pas sur le réseau ;
+- le processus tourne sans droits root, avec un système de fichiers en lecture seule ;
+- aucun `.env` n'est nécessaire. Pour l'exercice 6 (clé TMDB), créez-le à partir de `.env.example` : il sera lu automatiquement.
+
+Les contrôles des exercices testent votre portfolio Flask sur le port 5000 **de votre machine** : depuis le
+conteneur, DEVLAB l'atteint via `host.docker.internal:5000`. Lancez votre portfolio avec
+`flask --app app run --host 0.0.0.0` pour qu'il soit joignable depuis Docker.
+
+### Avec les scripts (sans rien taper)
+
+| Système | Action |
+|---|---|
+| Windows | double-cliquez sur `start.bat` |
+| Linux / macOS | `./start.sh` |
+
+Les deux scripts utilisent Docker s'il est installé et démarré. Sinon, ils installent et lancent DEVLAB
+directement avec Python 3.12+ et Node.js 20+ (environnement virtuel, dépendances, compilation : tout est
+automatique). `--local` / `-Local` force le mode sans Docker, `--stop` / `-Stop` arrête le conteneur.
 
 ### Mode développement (rechargement à chaud)
 
@@ -70,8 +88,7 @@ Les fois suivantes, il ne réinstalle que ce qui a changé et démarre en quelqu
 Flask s'ouvre dans une deuxième fenêtre, Vite sur **http://localhost:5173** : chaque modification du frontend
 s'affiche immédiatement.
 
-> Le backend utilise le port **5050** pour laisser le port **5000** (défaut de Flask) à votre portfolio :
-> les contrôles automatiques des exercices testent votre portfolio sur `http://127.0.0.1:5000`.
+> Le backend utilise le port **5050** pour laisser le port **5000** (défaut de Flask) à votre portfolio.
 
 ## Vérifications qualité et sécurité
 

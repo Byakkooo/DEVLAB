@@ -37,6 +37,17 @@ def _state(slug: str) -> ExerciseState:
     return state
 
 
+def _checks_for_host(checks: dict | None) -> dict | None:
+    """Pointe la cible par défaut vers la machine de l'étudiant (127.0.0.1 ou, en Docker, l'hôte)."""
+    if not checks:
+        return checks
+    host = current_app.config["STUDENT_HOST"]
+    return {
+        **checks,
+        "defaultTarget": checks["defaultTarget"].replace("127.0.0.1:5000", f"{host}:5000"),
+    }
+
+
 def _summary(exercise: dict) -> dict:
     return {
         "slug": exercise["slug"],
@@ -86,7 +97,7 @@ def get_exercise(slug: str):
                 }
                 for item in exercise["checklist"]
             ],
-            "checks": exercise["checks"],
+            "checks": _checks_for_host(exercise["checks"]),
             "starterFiles": [f["filename"] for f in exercise["starterFiles"]],
             "docSections": [{"key": k, "label": label} for k, label in DOC_SECTIONS],
         }

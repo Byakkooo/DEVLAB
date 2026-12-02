@@ -3,10 +3,14 @@
 
   .\start.ps1          Installe ce qui manque, compile l'interface, lance DEVLAB et ouvre le navigateur.
   .\start.ps1 -Dev     Mode développement : Flask + Vite avec rechargement à chaud (deux fenêtres).
+  .\start.ps1 -Local   Force le lancement sans Docker.
+  .\start.ps1 -Stop    Arrête le conteneur Docker.
+
+  Si Docker Desktop est installé et démarré, DEVLAB est lancé dans un conteneur (rien d'autre à installer).
 
   Le script est idempotent : la première fois il installe tout, les fois suivantes il démarre directement.
 #>
-param([switch]$Dev)
+param([switch]$Dev, [switch]$Local, [switch]$Stop)
 
 $ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
@@ -47,7 +51,33 @@ if (-not $Dev -and (Test-DevlabRunning)) {
     exit 0
 }
 
-# 2. Prérequis ----------------------------------------------------------------
+# 2. Docker (si disponible) -------------------------------------------------
+$dockerReady = $false
+if (Test-Command "docker") {
+    docker info *> $null
+    $dockerReady = ($LASTEXITCODE -eq 0)
+}
+if ($Stop) {
+    if (-not $dockerReady) { Stop-WithError "Docker n'est pas démarré." }
+    Set-Location $Root
+    docker compose down
+    Write-Ok "DEVLAB est arrêté (vos données sont conservées)."
+    exit 0
+}
+if (-not $Dev -and -not $Local -and $dockerReady) {
+    Write-Step "Docker détecté : construction et démarrage du conteneur (quelques minutes la première fois)"
+    Set-Location $Root
+    docker compose up -d --build
+    if ($LASTEXITCODE -ne 0) { Stop-WithError "docker compose a échoué (voir les messages ci-dessus)." }
+    for ($i = 0; $i -lt 60 -and -not (Test-DevlabRunning); $i++) { Start-Sleep -Seconds 1 }
+    if (-not (Test-DevlabRunning)) { Stop-WithError "DEVLAB ne répond pas. Consultez : docker compose logs" }
+    Write-Ok "DEVLAB tourne dans Docker sur $AppUrl"
+    Write-Host "     Arrêter : .\start.ps1 -Stop    ·    Journaux : docker compose logs -f"
+    Start-Process $AppUrl
+    exit 0
+}
+
+# 3. Prérequis (lancement sans Docker) ----------------------------------------
 if (-not (Test-Command "python")) { Stop-WithError "Python est introuvable. Installez Python 3.12+ depuis https://www.python.org (cochez 'Add to PATH')." }
 if (-not (Test-Command "npm")) { Stop-WithError "Node.js est introuvable. Installez la version LTS depuis https://nodejs.org" }
 

@@ -1,0 +1,41 @@
+# DEVLAB avec Docker — identique sur Windows, macOS et Linux.
+#
+#   Démarrer :   docker compose up -d --build
+#   Ouvrir   :   http://localhost:5050
+#   Logs     :   docker compose logs -f
+#   Arrêter  :   docker compose down          (vos données sont conservées)
+#   Tout effacer, données comprises : docker compose down -v
+services:
+  devlab:
+    build: .
+    image: devlab:latest
+    container_name: devlab
+    ports:
+      # 127.0.0.1 : accessible uniquement depuis votre ordinateur, pas depuis le réseau.
+      - "127.0.0.1:5050:5050"
+    environment:
+      # Dans un conteneur, « localhost » désigne le conteneur lui-même. Pour que les contrôles
+      # des exercices et le testeur d'API atteignent VOTRE portfolio Flask (port 5000 de votre
+      # machine), on passe par l'alias host.docker.internal.
+      DEVLAB_STUDENT_HOST: host.docker.internal
+    env_file:
+      # Optionnel : clé TMDB, hôtes autorisés… La clé secrète Flask est générée automatiquement.
+      - path: .env
+        required: false
+    extra_hosts:
+      # Nécessaire sous Linux (Docker Desktop le fait déjà sous Windows et macOS).
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - devlab-data:/data
+    restart: unless-stopped
+    # Durcissement : système de fichiers en lecture seule, aucun privilège supplémentaire.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  devlab-data:

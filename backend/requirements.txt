@@ -4,3 +4,5 @@ Flask-SQLAlchemy==3.1.1
 SQLAlchemy==2.1.9
 requests==2.34.2
 python-dotenv==1.2.4
+# Serveur de production utilisé dans l'image Docker (ne fonctionne pas sous Windows)
+gunicorn==23.0.0 ; sys_platform != "win32"

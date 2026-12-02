@@ -112,3 +112,13 @@ def test_static_assets_are_gzipped_and_cached(client):
     assert response.headers["Content-Encoding"] == "gzip"
     assert "immutable" in response.headers["Cache-Control"]
     assert client.get("/").headers["Cache-Control"] == "no-cache"
+
+
+def test_secret_key_is_generated_once_and_kept(tmp_path, monkeypatch):
+    import app as app_module
+
+    monkeypatch.setattr(app_module, "DATA_DIR", tmp_path)
+    first = app_module._persistent_secret_key()
+    assert len(first) == 64
+    assert app_module._persistent_secret_key() == first
+    assert (tmp_path / ".secret_key").read_text(encoding="utf-8") == first

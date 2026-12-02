@@ -19,6 +19,7 @@ def config():
             "allowedLocalPorts": current_app.config["PLAYGROUND_ALLOWED_LOCAL_PORTS"],
             "methods": sorted(engine.ALLOWED_METHODS),
             "timeoutSeconds": current_app.config["HTTP_TIMEOUT"],
+            "studentHost": current_app.config["STUDENT_HOST"],
         }
     )
 

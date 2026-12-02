@@ -82,7 +82,7 @@ export default function PlaygroundPage() {
   const [advanced, setAdvanced] = useState(false);
   const simple = guided && !advanced;
   const history = useApi<HistoryEntry[]>("/api/playground/history");
-  const config = useApi<{ allowedHosts: string[]; allowedLocalPorts: number[]; timeoutSeconds: number }>(
+  const config = useApi<{ allowedHosts: string[]; allowedLocalPorts: number[]; timeoutSeconds: number; studentHost: string }>(
     "/api/playground/config",
   );
 
@@ -227,7 +227,11 @@ export default function PlaygroundPage() {
               {PRESETS.map((preset) => (
                 <button
                   key={preset.label}
-                  onClick={() => setDraft({ ...EMPTY, ...preset.draft, params: [], headers: [] })}
+                  onClick={() => {
+                    // « Mon Flask » vise la machine de l'étudiant (127.0.0.1, ou l'hôte quand DEVLAB tourne dans Docker).
+                    const url = preset.draft.url?.replace("127.0.0.1:5000", `${config.data?.studentHost ?? "127.0.0.1"}:5000`);
+                    setDraft({ ...EMPTY, ...preset.draft, url: url ?? EMPTY.url, params: [], headers: [] });
+                  }}
                   className="rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-faint hover:text-fg"
                 >
                   {preset.label}

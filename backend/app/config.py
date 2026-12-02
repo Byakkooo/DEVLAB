@@ -46,6 +46,9 @@ class Config:
         int(p) for p in _csv_env("PLAYGROUND_ALLOWED_LOCAL_PORTS", "5000,5001,5050,8000")
     ]
     PLAYGROUND_MAX_RESPONSE_BYTES = 2_000_000
+    # Adresse de la machine de l'étudiant, où tourne son portfolio Flask (port 5000).
+    # Hors Docker : 127.0.0.1. Dans Docker : host.docker.internal (voir compose.yaml).
+    STUDENT_HOST = os.getenv("DEVLAB_STUDENT_HOST", "127.0.0.1").strip().lower()
 
     TMDB_API_KEY = os.getenv("TMDB_API_KEY") or None  # utilisé en phase 3
 

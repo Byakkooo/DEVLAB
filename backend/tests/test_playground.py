@@ -61,3 +61,19 @@ def test_secrets_are_redacted_in_history():
     assert "s3cret" not in playground.redact_url("https://api.themoviedb.org/3?api_key=s3cret&q=a")
     pairs = playground.redact_pairs([{"key": "X-Api-Key", "value": "s3cret"}])
     assert pairs[0]["value"] == playground.REDACTED
+
+
+def test_student_host_is_allowed_only_on_allowed_ports(app):
+    # En Docker, le portfolio de l'étudiant est sur l'hôte : host.docker.internal.
+    app.config["STUDENT_HOST"] = "host.docker.internal"
+    target = playground.validate_target("http://host.docker.internal:5000/catfact")
+    assert target.is_local
+    with pytest.raises(playground.PlaygroundError):
+        playground.validate_target("http://host.docker.internal:22/")
+
+
+def test_exercise_target_follows_student_host(app, client):
+    app.config["STUDENT_HOST"] = "host.docker.internal"
+    checks = client.get("/api/exercises/catfacts").get_json()["checks"]
+    assert checks["defaultTarget"] == "http://host.docker.internal:5000/catfact"
+    assert client.get("/api/playground/config").get_json()["studentHost"] == "host.docker.internal"

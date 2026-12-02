@@ -2,6 +2,18 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.0] — 2026-12-02 — Docker
+
+### Ajouté
+- `Dockerfile` (construction en deux étapes, Gunicorn, utilisateur non-root, healthcheck) et `compose.yaml`
+  (port limité à 127.0.0.1, volume de données, lecture seule, aucune capacité Linux).
+- `start.sh` pour Linux et macOS ; `start.sh` et `start.ps1` utilisent Docker automatiquement s'il est disponible.
+- Clé secrète Flask générée au premier lancement et conservée dans le dossier de données (plus de `.env` obligatoire).
+- `DEVLAB_STUDENT_HOST` : depuis Docker, contrôles et testeur d'API atteignent le portfolio de l'hôte
+  (`host.docker.internal`), toujours limité aux ports autorisés.
+- Workflow GitHub Actions `ci.yml` : tests, lint, Bandit, pip-audit, build frontend, puis construction et essai
+  réel du conteneur (santé, interface, API, utilisateur non-root, persistance après redémarrage).
+
 ## [0.3.0] — 2026-11-27 — Refonte « Carnet de laboratoire »
 
 ### Ajouté

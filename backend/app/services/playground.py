@@ -73,7 +73,7 @@ def validate_target(url: str) -> Target:
         raise PlaygroundError("Les identifiants dans l'URL (user:pass@) sont refusés.")
 
     config = current_app.config
-    if host in LOCAL_HOSTS:
+    if host in LOCAL_HOSTS or host == config["STUDENT_HOST"]:
         port = parts.port or (443 if parts.scheme == "https" else 80)
         if port not in config["PLAYGROUND_ALLOWED_LOCAL_PORTS"]:
             allowed = ", ".join(str(p) for p in config["PLAYGROUND_ALLOWED_LOCAL_PORTS"])

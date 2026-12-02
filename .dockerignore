@@ -1,0 +1,24 @@
+# Ce qui n'entre jamais dans l'image (plus léger, plus rapide, et aucun secret embarqué)
+.git
+.gitignore
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+frontend/dist
+backend/data
+backend/tests
+*.db
+*.sqlite3
+.env
+.env.*
+!.env.example
+*.zip
+*.md
+docs
+scripts
+start.*
+.vscode
+.idea

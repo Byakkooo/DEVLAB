@@ -1,6 +1,7 @@
 """Factory de l'application Flask DEVLAB."""
 
 import logging
+import secrets
 
 from flask import Flask, jsonify
 from werkzeug.exceptions import HTTPException
@@ -33,10 +34,28 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         db.create_all()
 
     if app.config["SECRET_KEY"] == DEV_SECRET_PLACEHOLDER and not app.testing:
-        logging.getLogger(__name__).warning(
-            "DEVLAB_SECRET_KEY n'est pas défini : valeur de développement utilisée."
-        )
+        app.config["SECRET_KEY"] = _persistent_secret_key()
     return app
+
+
+def _persistent_secret_key() -> str:
+    """Clé secrète générée au premier lancement et conservée dans le dossier de données.
+
+    Personne n'a à la créer à la main ; dans Docker elle vit dans le volume /data.
+    """
+    key_file = DATA_DIR / ".secret_key"
+    try:
+        if key_file.is_file():
+            return key_file.read_text(encoding="utf-8").strip()
+        key = secrets.token_hex(32)
+        key_file.write_text(key, encoding="utf-8")
+        key_file.chmod(0o600)
+        return key
+    except OSError:
+        logging.getLogger(__name__).warning(
+            "Impossible d'écrire la clé secrète dans %s : clé temporaire utilisée.", DATA_DIR
+        )
+        return secrets.token_hex(32)
 
 
 def _register_blueprints(app: Flask) -> None:
