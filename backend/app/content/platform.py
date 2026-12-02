@@ -60,8 +60,8 @@ ROADMAP = [
         "items": [
             ("Quality Center (import rapports Pytest/Ruff/Black)", "planned"),
             ("Security Center (Bandit, pip-audit, Gitleaks)", "planned"),
-            ("Dockerfile + Docker Compose", "in_progress"),
-            ("Workflow GitHub Actions (tests, sécurité, conteneur)", "in_progress"),
+            ("Dockerfile + Docker Compose", "done"),
+            ("Workflow GitHub Actions (tests, sécurité, conteneur)", "done"),
             ("Publication Docker Hub", "planned"),
             ("Visualisation du pipeline CI/CD", "planned"),
         ],

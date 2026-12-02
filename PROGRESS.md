@@ -16,12 +16,13 @@ _Dernière mise à jour : 27/11/2026 — session 3 (refonte visuelle)._
 | Refonte « Carnet de laboratoire » | Toutes les pages parcourues en 1440 px et 375 px, thèmes Papier et Nuit, aucune erreur console |
 | Lighthouse 12 (réel, Chrome headless) | Bureau : performance 98–99, accessibilité 97–100, bonnes pratiques 100, SEO 100. Mobile (4G simulée) : performance 74–80 |
 | Tests frontend | 9 tests Vitest |
+| Docker (CI GitHub Actions, 02/12/2026) | Image construite, /health OK, interface et API servies, utilisateur non-root, données conservées après redémarrage |
 | Modes Guidé / Expert | Écran d'accueil, menu, aides, glossaire au survol, étapes d'exercice et Playground vérifiés dans le navigateur, sans erreur console |
 | `start.bat` sur un poste sans `.env` | `.env` créé, dépendances installées, interface compilée, `/health` 200, pages et API vérifiées |
 
 ## Non fait / limites connues
 
-- Docker n'est pas installé sur le poste : aucun Dockerfile n'a encore été écrit (phase 5).
+- Docker n'est pas installable sur le poste de développement : l'image est construite et testée par la CI GitHub Actions.
 - Le dépôt Git n'a pas été initialisé : à faire par vous (voir commandes ci-dessous), c'est un objectif du module.
 - Tests frontend limités à la logique pure (Vitest) : pas encore de tests de composants ni de bout en bout.
 - Performance mobile 74–80 : le JavaScript initial (~95 Ko gzip, dont Framer Motion) reste le principal coût.
