@@ -20,7 +20,7 @@ Internet) sans une analyse de risques préalable.
 | Fuite d'informations techniques | Erreurs renvoyées en JSON générique, trace uniquement dans les logs serveur | `app/__init__.py` |
 | Clickjacking / sniffing | En-têtes `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` | `app/__init__.py` |
 | Saisies invalides | Validation des noms de Pokémon (regex), noms de fichiers, dates, longueurs maximales | routes / services |
-| Dépendances vulnérables | Versions épinglées ; `pip-audit` disponible (CI en phase 5) | `requirements.txt` |
+| Dépendances vulnérables | Versions épinglées ; `pip-audit` exécuté à chaque push par la CI | `requirements.txt`, `.github/workflows/ci.yml` |
 | Scripts tiers | Monaco et polices embarqués localement (pas de CDN) | frontend |
 
 ## Conteneur Docker
@@ -38,7 +38,7 @@ Internet) sans une analyse de risques préalable.
 - Protection DNS rebinding partielle : la résolution est vérifiée avant l'appel, mais `requests` résout à nouveau
   (fenêtre TOCTOU). Acceptable pour une liste blanche de domaines publics connus.
 - `localhost:<port autorisé>` est joignable par le Playground : c'est voulu (tester vos propres API).
-- Le serveur Flask de développement n'est pas un serveur de production (gunicorn/waitress prévu avec Docker).
+- Hors Docker, DEVLAB tourne sur le serveur de développement de Flask ; dans l'image Docker, il est servi par Gunicorn.
 
 ## Secrets
 

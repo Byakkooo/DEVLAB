@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.1] — 2026-12-02
+
+### Documentation
+- README : section « Docker en détail » (notions, installation Windows / macOS / Ubuntu / Debian / Kali / Fedora /
+  Arch, utilisation, portfolio via `host.docker.internal`, explication fichier par fichier, sécurité, CI,
+  dépannage, préparation de l'oral).
+
 ## [0.4.0] — 2026-12-02 — Docker
 
 ### Ajouté
