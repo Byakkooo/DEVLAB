@@ -2,6 +2,17 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.1] — 2026-12-03 — Schémas interactifs du module 4
+
+### Ajouté
+- « Voir une requête s'exécuter » (S3, S4, S10) : on compose SELECT / WHERE / ORDER BY / LIMIT et on suit les
+  lignes étape par étape, dans l'ordre où SQLite les traite (FROM d'abord, SELECT en dernier).
+- « Voir une jointure » (S11) : un trait par jeu relie `utilisateur_id` à `utilisateurs.id` ; option « jeu sans
+  propriétaire » pour voir ce que JOIN écarte.
+- « Concaténer ou paramétrer » (S7, S9) : la même saisie exécutée dans les deux versions de la requête, avec les
+  saisies piégées `' OR 1=1 --` et `UNION SELECT` ; les instructions enchaînées sont refusées comme le fait `sqlite3`.
+- Tous les résultats affichés sont calculés par SQLite sur une copie de la base d'exemple, dans le navigateur.
+
 ## [0.5.0] — 2026-12-03 — Module 4 : Backend et BDD (SQL)
 
 ### Ajouté

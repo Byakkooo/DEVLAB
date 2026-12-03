@@ -28,6 +28,7 @@ moment en bas de la barre latérale.
 | Exercices 1 à 4 | Labs interactifs : CatFacts, PokéAPI (graphiques), architecture Flask (routes lues en direct), éditeur README avec export |
 | Module 4 — Backend | Quiz CRUD / méthodes HTTP corrigé par le serveur, première route Flask testée en direct |
 | Module 4 — Laboratoire SQL | SQLite dans le navigateur (WebAssembly) : éditeur SQL, structure des tables, base GameShelf d'exemple ou vide, export `.sqlite`, requêtes corrigées automatiquement |
+| Module 4 — Schémas interactifs | Voir une requête s'exécuter étape par étape, voir une jointure, comparer concaténation et requête paramétrée (injection SQL réelle sur une copie jetable) |
 | Module 4 — GameShelf | Flask relié à SQLite : contrôles réels de `/api/jeux` et des filtres de recherche sur votre portfolio |
 | API Playground | Client HTTP : GET/POST/PUT/PATCH/DELETE, params, headers, body JSON, Bearer, historique, favoris, collections, export, curl / Python |
 | JSON Explorer | Validation, arbre repliable, chemin → code Python |

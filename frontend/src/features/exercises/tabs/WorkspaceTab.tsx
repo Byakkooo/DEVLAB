@@ -8,6 +8,7 @@ import { PokemonLab } from "../labs/PokemonLab";
 import { QuizLab } from "../labs/QuizLab";
 import { ReadmeEditor } from "../labs/ReadmeEditor";
 import { SqlLab } from "../labs/sql/SqlLab";
+import { ExerciseVisual } from "../labs/sql/visuals";
 
 export function WorkspaceTab({ exercise, onValidated }: { exercise: ExerciseDetail; onValidated: () => void }) {
   if (!exercise.lab) {
@@ -21,6 +22,7 @@ export function WorkspaceTab({ exercise, onValidated }: { exercise: ExerciseDeta
 
   return (
     <div className="space-y-12">
+      <ExerciseVisual slug={exercise.slug} />
       {exercise.lab === "catfacts" && <CatFactsLab />}
       {exercise.lab === "pokemon" && <PokemonLab />}
       {exercise.lab === "flask" && <FlaskLab />}
