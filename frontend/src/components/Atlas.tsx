@@ -2,13 +2,12 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, u
 import { useMemo, useState, type PointerEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePreferences } from "../context/Preferences";
-import { atlasSummary, CONCEPTS, EXERCISE_NUMBERS, LINKS, type ConceptState } from "../lib/atlas";
-import type { ExerciseStatus } from "../lib/types";
+import { ATLASES, atlasSummary, EXERCISE_CODES, type ConceptState } from "../lib/atlas";
+import type { ExerciseStatus, ModuleKey } from "../lib/types";
 import { cn } from "../lib/utils";
 
 const W = 1000;
 const H = 560;
-const byId = Object.fromEntries(CONCEPTS.map((c) => [c.id, c]));
 
 /** Tracé légèrement courbé, comme une ligne tirée à la main. */
 function curve(ax: number, ay: number, bx: number, by: number) {
@@ -26,17 +25,21 @@ export function Atlas({
   statuses,
   className,
   compact = false,
+  module = "api",
 }: {
   statuses: Record<string, ExerciseStatus | undefined>;
   className?: string;
   compact?: boolean;
+  module?: ModuleKey;
 }) {
+  const { concepts: CONCEPTS, links: LINKS } = ATLASES[module];
+  const byId = useMemo(() => Object.fromEntries(CONCEPTS.map((c) => [c.id, c])), [CONCEPTS]);
   const navigate = useNavigate();
   const { reducedMotion } = usePreferences();
   const systemReduced = useReducedMotion();
   const still = reducedMotion || !!systemReduced;
   const [hovered, setHovered] = useState<string | null>(null);
-  const summary = useMemo(() => atlasSummary(statuses), [statuses]);
+  const summary = useMemo(() => atlasSummary(statuses, module), [statuses, module]);
   const stateOf = (id: string): ConceptState => summary.states[CONCEPTS.findIndex((c) => c.id === id)];
 
   // Parallaxe : les liens bougent moins que les notions (impression de profondeur).
@@ -85,7 +88,7 @@ export function Atlas({
             const highlighted = hovered && (a === hovered || b === hovered);
             return (
               <motion.path
-                key={`${a}-${b}`}
+                key={`${module}-${a}-${b}`}
                 d={curve(A.x, A.y, B.x, B.y)}
                 fill="none"
                 stroke="currentColor"
@@ -112,7 +115,7 @@ export function Atlas({
             const firstExercise = concept.exercises[0];
             return (
               <motion.g
-                key={concept.id}
+                key={`${module}-${concept.id}`}
                 role="link"
                 tabIndex={0}
                 aria-label={`${concept.label} — ${state === "acquired" ? "acquise" : state === "progress" ? "en cours" : "à découvrir"}. Ouvrir l'exercice.`}
@@ -208,7 +211,7 @@ export function Atlas({
           >
             <p className="label-xs">
               {stateOf(active.id) === "acquired" ? "Acquise" : stateOf(active.id) === "progress" ? "En cours" : "À découvrir"}
-              {" · "}Ex. {active.exercises.map((slug) => EXERCISE_NUMBERS[slug]).join(", ")}
+              {" · "}Ex. {active.exercises.map((slug) => EXERCISE_CODES[slug]).join(", ")}
             </p>
             <p className="serif mt-1 text-[17px] leading-snug">{active.label}</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{active.definition}</p>

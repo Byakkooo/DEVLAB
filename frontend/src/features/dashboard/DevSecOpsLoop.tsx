@@ -143,7 +143,7 @@ function TaskList({ title, items, done }: { title: string; items: LoopStage["don
                   <Circle className="mt-px size-3.5 shrink-0 text-faint" />
                 )}
                 <span className={cn("text-muted group-hover:text-fg", done && "line-through decoration-faint/50")}>
-                  <span className="font-mono text-faint">Ex{item.number}</span> {item.label}
+                  <span className="font-mono text-faint">{item.code}</span> {item.label}
                 </span>
               </Link>
             </li>

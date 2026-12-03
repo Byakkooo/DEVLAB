@@ -22,6 +22,13 @@
 - [x] Monitoring élémentaire + `/health`
 - [x] JSON Explorer (bonus)
 
+## Phase 2 bis — Module 4 : Backend et BDD (SQL) ✅
+- [x] Modules M3 / M4 : navigation, progression et Atlas par module
+- [x] Partie Backend : quiz CRUD / HTTP, première route Flask testée
+- [x] Laboratoire SQL dans le navigateur (SQLite WebAssembly), correction côté serveur
+- [x] Partie SQL : CREATE TABLE, INSERT, SELECT / WHERE / ORDER BY / LIMIT, UPDATE / DELETE, jointures
+- [x] Partie GameShelf : Flask + SQLite, formulaire, modification, recherche, top 5, jointures
+
 ## Phase 3 — Exercices avancés
 - [ ] Pokémon TCG (recherche, filtres type/rareté/HP, pagination 20)
 - [ ] TMDB Movie Explorer (`services/tmdb.py`, favoris JSON, retries, tests)

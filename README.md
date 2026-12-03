@@ -3,7 +3,7 @@
 **by Raphaël**
 
 Laboratoire personnel d'un étudiant GCS1 (Guardia Cybersecurity School) pour l'UE DevSecOps :
-exercices du module **API (+ Git)**, outils de développement, progression et, à terme, projet fil rouge.
+exercices des modules **M3 — API (+ Git)** et **M4 — Backend et base de données (SQL)**, outils de développement, progression et, à terme, projet fil rouge.
 
 > Application **locale et pédagogique**. Ne pas l'exposer sur Internet sans analyse de risques (voir [SECURITY.md](SECURITY.md)).
 
@@ -17,14 +17,18 @@ Au premier lancement, DEVLAB demande votre niveau :
 Les exercices, les tests et la progression sont **identiques** dans les deux modes. On change de mode à tout
 moment en bas de la barre latérale.
 
-## Ce qui fonctionne aujourd'hui (phases 1 et 2)
+## Ce qui fonctionne aujourd'hui
 
 | Rubrique | Contenu |
 |---|---|
 | Accueil (`/`) | Présentation, Atlas des notions animé, accès direct à l'exercice à reprendre |
 | Mon espace (`/espace`) | Espace de travail alimenté par la base : exercices, contrôles réels, activité, tâches/échéances, état des API, boucle DevSecOps cliquable |
-| Mes exercices | 9 exercices du PDF ; pour chacun : Consignes, Comprendre, Workspace, Tests, Indices, Documentation, Validation |
+| Modules (`/modules`) | M3 et M4 avec leur progression ; DEVLAB reprend automatiquement le module en cours |
+| Mes exercices | 9 exercices du module 3 et 13 du module 4, rangés par module et par partie ; pour chacun : Consignes, Comprendre, Workspace, Tests, Indices, Documentation, Validation |
 | Exercices 1 à 4 | Labs interactifs : CatFacts, PokéAPI (graphiques), architecture Flask (routes lues en direct), éditeur README avec export |
+| Module 4 — Backend | Quiz CRUD / méthodes HTTP corrigé par le serveur, première route Flask testée en direct |
+| Module 4 — Laboratoire SQL | SQLite dans le navigateur (WebAssembly) : éditeur SQL, structure des tables, base GameShelf d'exemple ou vide, export `.sqlite`, requêtes corrigées automatiquement |
+| Module 4 — GameShelf | Flask relié à SQLite : contrôles réels de `/api/jeux` et des filtres de recherche sur votre portfolio |
 | API Playground | Client HTTP : GET/POST/PUT/PATCH/DELETE, params, headers, body JSON, Bearer, historique, favoris, collections, export, curl / Python |
 | JSON Explorer | Validation, arbre repliable, chemin → code Python |
 | Monitoring | `/health`, vérifications réelles des API, temps de réponse, historique |
@@ -392,6 +396,19 @@ npm run typecheck                          # TypeScript
 npm run build                              # build de production
 ```
 
+## Module 4 : comment le laboratoire SQL corrige vos requêtes
+
+1. Votre requête s'exécute **dans votre navigateur**, sur une copie neuve de la base d'exemple GameShelf
+   (SQLite compilé en WebAssembly avec `sql.js`). Rien n'est installé, rien n'est exécuté sur le serveur.
+2. Seul le **résultat** (colonnes et lignes, plafonnés) est envoyé à `POST /api/exercises/<slug>/lab`.
+3. Le serveur exécute sa **requête de référence**, qui ne quitte jamais le serveur, sur la même base d'exemple
+   et compare : nombre de colonnes et de lignes, valeurs, ordre de tri, `JOIN` exigé quand c'est l'objectif.
+4. Pour `UPDATE` et `DELETE`, le serveur compte les lignes modifiées : un `WHERE` oublié est signalé
+   (« 14 lignes touchées au lieu d'une »), comme il le serait dans une vraie base.
+
+La base de travail (« bac à sable ») est gardée dans le navigateur (`localStorage`) et s'exporte en fichier
+`.sqlite`, ouvrable avec DB Browser for SQLite ou depuis votre Flask.
+
 ## Endpoints du backend
 
 | Méthode | Route | Rôle |
@@ -399,7 +416,11 @@ npm run build                              # build de production
 | GET | `/health` | État du backend et de la base |
 | GET | `/api/catfacts/fact` | **Exercice 3** — anecdote CatFacts |
 | GET | `/api/pokemon/<name>` | **Exercice 3** — données PokéAPI |
-| GET | `/api/exercises` · `/api/exercises/<slug>` | Liste / détail d'un exercice |
+| GET | `/api/modules` | Modules, parties et exercices |
+| GET | `/api/exercises[?module=]` · `/api/exercises/<slug>` | Liste / détail d'un exercice |
+| GET | `/api/exercises/sql-seed` | Script SQL de la base d'exemple GameShelf |
+| POST | `/api/exercises/<slug>/quiz` | Correction d'un quiz (réponses jamais envoyées au navigateur) |
+| POST | `/api/exercises/<slug>/lab` | Correction d'un résultat du laboratoire SQL |
 | PUT | `/api/exercises/<slug>/checklist/<item>` | Cocher une étape |
 | POST | `/api/exercises/<slug>/hints/reveal` · `/solution/reveal` | Aide progressive |
 | GET, PUT | `/api/exercises/<slug>/docs[/<section>]` | Documentation personnelle |

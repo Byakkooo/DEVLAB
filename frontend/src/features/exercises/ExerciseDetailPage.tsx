@@ -15,6 +15,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Badge, Button, ErrorBox, ProgressBar, RevealText, Skeleton, Tabs } from "../../components/ui";
 import { usePreferences } from "../../context/Preferences";
 import type { ExerciseDetail } from "../../lib/types";
+import { MODULE_CODES } from "../../lib/modules";
 import { useApi } from "../../lib/useApi";
 import { Difficulty } from "./ExercisesPage";
 import { DocumentationTab } from "./tabs/DocumentationTab";
@@ -52,6 +53,17 @@ const GUIDED_EXTRA: { key: TabKey; label: string; help: string }[] = [
   { key: "indices", label: "Besoin d'aide ?", help: "Bloqué ? Débloquez les indices un par un. C'est normal d'en avoir besoin." },
   { key: "documentation", label: "Mes notes", help: "Notez ce que vous avez compris et les erreurs rencontrées : ça servira pour le README et l'oral." },
 ];
+
+/** Aides propres à certains laboratoires (quiz, SQL, travail dans son propre projet). */
+function labHelp(tab: TabKey, lab: ExerciseDetail["lab"]): string | null {
+  if (tab === "workspace" && lab === "sql")
+    return "Écrivez vos requêtes dans le laboratoire : SQLite tourne dans votre navigateur, et chaque réponse est corrigée automatiquement.";
+  if (tab === "workspace" && lab === "quiz") return "Répondez aux questions du professeur, puis validez : chaque réponse est expliquée.";
+  if (tab === "workspace" && lab === "code") return "Cet exercice se fait dans votre propre projet Flask. Lisez les indications, puis codez sur votre machine.";
+  if (tab === "tests" && (lab === "sql" || lab === "quiz"))
+    return "Ici, tout se vérifie directement à l'étape « Essayer ». Vous retrouverez l'historique de vos vérifications ci-dessous.";
+  return null;
+}
 
 export default function ExerciseDetailPage() {
   const { slug = "" } = useParams();
@@ -91,14 +103,16 @@ export default function ExerciseDetailPage() {
 
   return (
     <div>
-      <Link to="/exercises" className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-faint hover:text-fg">
+      <Link to={`/exercises?module=${data.module}`} className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-faint hover:text-fg">
         <ArrowLeft className="size-3.5" aria-hidden /> Exercices
       </Link>
 
       <header className="mb-8 grid gap-6 lg:grid-cols-12 lg:items-end">
         <div className="min-w-0 lg:col-span-8">
           <div className="flex flex-wrap items-center gap-4">
-            <span className="font-mono text-[12px] text-signal">EX—{String(data.number).padStart(2, "0")}</span>
+            <span className="font-mono text-[12px] text-signal">
+              {MODULE_CODES[data.module]} · EX—{data.code}
+            </span>
             <Difficulty level={data.difficulty} />
             {!data.labAvailable && <Badge tone="warn">Laboratoire prévu en phase {data.phase}</Badge>}
           </div>
@@ -129,7 +143,7 @@ export default function ExerciseDetailPage() {
       </div>
 
       {guided && guidedCurrent && (
-        <p className="-mt-4 mb-8 max-w-3xl border-l-2 border-line pl-4 text-[14.5px] leading-relaxed text-muted">{guidedCurrent.help}</p>
+        <p className="-mt-4 mb-8 max-w-3xl border-l-2 border-line pl-4 text-[14.5px] leading-relaxed text-muted">{labHelp(tab, data.lab) ?? guidedCurrent.help}</p>
       )}
 
       <AnimatePresence mode="wait">
@@ -142,7 +156,7 @@ export default function ExerciseDetailPage() {
         >
           {tab === "consignes" && <InstructionsTab exercise={data} />}
           {tab === "comprendre" && <UnderstandTab exercise={data} />}
-          {tab === "workspace" && <WorkspaceTab exercise={data} />}
+          {tab === "workspace" && <WorkspaceTab exercise={data} onValidated={reload} />}
           {tab === "tests" && <TestsTab exercise={data} onValidated={reload} />}
           {tab === "indices" && (
             <HintsTab
@@ -172,7 +186,7 @@ export default function ExerciseDetailPage() {
               Étape suivante : {nextStep.label.replace(/^\d\. /, "")}
             </Button>
           ) : stepIndex === GUIDED_STEPS.length - 1 ? (
-            <Link to="/exercises">
+            <Link to={`/exercises?module=${data.module}`}>
               <Button icon={ArrowRight}>Retour aux exercices</Button>
             </Link>
           ) : (

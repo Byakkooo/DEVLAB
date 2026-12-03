@@ -21,7 +21,11 @@ COMPRESSIBLE = {
     "text/css",
     "image/svg+xml",
     "application/json",
+    "application/wasm",
 }
+# SQLite du laboratoire SQL (module 4) : sans ce type exact, le navigateur refuse de charger le .wasm.
+# Certaines images Python ne le connaissent pas, on le déclare donc explicitement.
+mimetypes.add_type("application/wasm", ".wasm")
 ONE_YEAR = 31_536_000
 
 

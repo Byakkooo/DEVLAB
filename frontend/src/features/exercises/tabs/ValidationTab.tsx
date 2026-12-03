@@ -23,7 +23,7 @@ export function ValidationTab({ exercise, onChange }: { exercise: ExerciseDetail
       );
       if (result.progress.status === "done" && exercise.progress.status !== "done") {
         setCelebrate(true);
-        notify("success", `Exercice ${exercise.number} terminé !`, "+50 XP · bravo.");
+        notify("success", `Exercice ${exercise.code} terminé !`, "+50 XP · bravo.");
         window.setTimeout(() => setCelebrate(false), 2600);
       }
       onChange();

@@ -7,7 +7,8 @@ from flask import Blueprint, Response, abort, current_app, jsonify, request
 from ..content.exercises import DOC_SECTIONS, EXERCISES, README_SECTIONS
 from ..extensions import db
 from ..models import ChecklistState, CodeSnippet, ExerciseDoc, ExerciseState, TestRun
-from ..services.checks import CheckError, run_checks
+from ..services import sql_lab
+from ..services.checks import CheckError, record_results, run_checks
 from ..services.progress import (
     checklist_states,
     exercise_progress,
@@ -52,6 +53,8 @@ def _summary(exercise: dict) -> dict:
     return {
         "slug": exercise["slug"],
         "number": exercise["number"],
+        "code": exercise["code"],
+        "module": exercise["module"],
         "title": exercise["title"],
         "subtitle": exercise["subtitle"],
         "difficulty": exercise["difficulty"],
@@ -64,7 +67,14 @@ def _summary(exercise: dict) -> dict:
 
 @bp.get("")
 def list_exercises():
-    return jsonify([_summary(e) for e in EXERCISES])
+    module = request.args.get("module")
+    return jsonify([_summary(e) for e in EXERCISES if not module or e["module"] == module])
+
+
+@bp.get("/sql-seed")
+def sql_seed():
+    """Script SQL de la bibliothèque d'exemple GameShelf, exécuté dans le navigateur."""
+    return jsonify({"sql": sql_lab.SEED_SQL})
 
 
 @bp.get("/<slug>")
@@ -100,6 +110,13 @@ def get_exercise(slug: str):
             "checks": _checks_for_host(exercise["checks"]),
             "starterFiles": [f["filename"] for f in exercise["starterFiles"]],
             "docSections": [{"key": k, "label": label} for k, label in DOC_SECTIONS],
+            # Questions sans les réponses ; tâches SQL sans les requêtes de référence.
+            "quiz": sql_lab.quiz_questions(exercise),
+            "sqlLab": (
+                {**exercise["sqlLab"], "tasks": sql_lab.tasks_for(slug)}
+                if exercise.get("sqlLab")
+                else None
+            ),
         }
     )
 
@@ -126,7 +143,7 @@ def set_checklist_item(slug: str, item_key: str):
     after = exercise_progress(exercise)
     if after["status"] == "done" and before != "done":
         log_activity(
-            "exercise_done", f"Exercice {exercise['number']} terminé : {exercise['title']}", slug
+            "exercise_done", f"Exercice {exercise['code']} terminé : {exercise['title']}", slug
         )
     db.session.commit()
     return jsonify({"key": item_key, "checked": checked, "source": "manual", "progress": after})
@@ -298,3 +315,57 @@ def introspection():
                 }
             )
     return jsonify({"blueprint": "module_api", "max": 3, "routes": routes})
+
+
+@bp.post("/<slug>/quiz")
+def post_quiz(slug: str):
+    exercise = _exercise_or_404(slug)
+    if not exercise.get("quiz"):
+        abort(404, description="Cet exercice n'a pas de quiz.")
+    try:
+        results = sql_lab.grade_quiz(exercise, (request.get_json(silent=True) or {}).get("answers"))
+    except sql_lab.LabError as exc:
+        abort(400, description=str(exc))
+    for result in results:
+        result["target"] = "Quiz DEVLAB"
+    summary = {
+        "key": "quiz",
+        "label": "Toutes les réponses du quiz sont justes",
+        "passed": all(r["passed"] for r in results),
+        "detail": f"{sum(r['passed'] for r in results)}/{len(results)} bonnes réponses.",
+        "target": "Quiz DEVLAB",
+    }
+    return jsonify(record_results(exercise, [*results, summary]))
+
+
+@bp.post("/<slug>/lab")
+def post_lab(slug: str):
+    """Résultat d'une requête exécutée DANS LE NAVIGATEUR : le serveur ne fait que comparer."""
+    exercise = _exercise_or_404(slug)
+    if not exercise.get("sqlLab"):
+        abort(404, description="Cet exercice n'a pas de laboratoire SQL.")
+    payload = request.get_json(silent=True) or {}
+    kind = payload.get("kind")
+    try:
+        if kind == "query":
+            result = sql_lab.check_query(
+                slug,
+                str(payload.get("key")),
+                payload.get("columns"),
+                payload.get("rows"),
+                str(payload.get("sql") or "")[:5000],
+            )
+        elif kind == "mutation":
+            result = sql_lab.check_mutation(
+                slug, str(payload.get("key")), payload.get("columns"), payload.get("rows")
+            )
+        elif kind == "schema" and exercise["sqlLab"]["mode"] == "schema":
+            result = sql_lab.check_schema(payload.get("schema"))
+        elif kind == "data" and exercise["sqlLab"]["mode"] == "data":
+            result = sql_lab.check_data(payload.get("stats") or {})
+        else:
+            abort(400, description="Type de vérification inconnu pour cet exercice.")
+    except sql_lab.LabError as exc:
+        abort(400, description=str(exc))
+    result["target"] = "Laboratoire SQL (navigateur)"
+    return jsonify(record_results(exercise, [result]))

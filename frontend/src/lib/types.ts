@@ -10,9 +10,14 @@ export type Progress = {
   status: ExerciseStatus;
 };
 
+export type ModuleKey = "api" | "bdd";
+
 export type ExerciseSummary = {
   slug: string;
   number: number;
+  /** Code affiché : « 01 » pour le module API, « B1 » / « S3 » pour le module 4. */
+  code: string;
+  module: ModuleKey;
   title: string;
   subtitle: string;
   difficulty: number;
@@ -38,7 +43,7 @@ export type ChecksConfig = {
 } | null;
 
 export type ExerciseDetail = ExerciseSummary & {
-  lab: "catfacts" | "pokemon" | "flask" | "readme" | null;
+  lab: "catfacts" | "pokemon" | "flask" | "readme" | "quiz" | "sql" | "code" | null;
   statement: string[];
   objectives: string[];
   prerequisites: string[];
@@ -53,6 +58,27 @@ export type ExerciseDetail = ExerciseSummary & {
   checks: ChecksConfig;
   starterFiles: string[];
   docSections: { key: string; label: string }[];
+  quiz: QuizQuestion[];
+  sqlLab: SqlLabConfig | null;
+};
+
+export type QuizQuestion = { key: string; question: string; options: string[] };
+
+export type SqlLabConfig = {
+  mode: "schema" | "data" | "tasks" | "mutations";
+  start: "empty" | "sandbox" | "seed";
+  tasks: { key: string; label: string }[];
+};
+
+export type ModuleStat = { key: ModuleKey; code: string; title: string; done: number; total: number; percent: number };
+
+export type ModuleDetail = {
+  key: ModuleKey;
+  code: string;
+  title: string;
+  support: string;
+  summary: string;
+  parts: { title: string; exercises: ({ slug: string; number: number; code: string; module: ModuleKey; title: string } & Progress)[] }[];
 };
 
 export type TestRun = {
@@ -89,7 +115,9 @@ export type Skill = { key: string; label: string; checked: number; total: number
 
 export type ProgressSummary = {
   level: { level: number; xp: number; levelStart: number; nextLevel: number; percent: number };
-  exercises: ({ slug: string; number: number; title: string } & Progress)[];
+  exercises: ({ slug: string; number: number; code: string; module: ModuleKey; title: string } & Progress)[];
+  modules: ModuleStat[];
+  currentModule: ModuleKey;
   done: number;
   inProgress: number;
   total: number;
@@ -127,13 +155,13 @@ export type LoopStage = {
   goal: string;
   tools: string[];
   project: string;
-  done: { exercise: string; number: number; label: string }[];
-  remaining: { exercise: string; number: number; label: string }[];
+  done: { exercise: string; number: number; code: string; label: string }[];
+  remaining: { exercise: string; number: number; code: string; label: string }[];
 };
 
 export type Dashboard = {
   summary: ProgressSummary;
-  module: { key: string; title: string; percent: number };
+  module: ModuleStat;
   recentRuns: TestRun[];
   tasks: Task[];
   activity: Activity[];

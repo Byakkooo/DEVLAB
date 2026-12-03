@@ -1,76 +1,83 @@
-import { ArrowRight, BookOpen, Boxes, Lock } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Badge, Button, Card, PageHeader, ProgressBar, Skeleton } from "../../components/ui";
-import type { ProgressSummary } from "../../lib/types";
+import { EASE_INK, ErrorBox, PageHeader, ProgressBar, Skeleton } from "../../components/ui";
+import type { ModuleDetail, ProgressSummary } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
+import { cn } from "../../lib/utils";
 
 export default function ModulesPage() {
-  const { data } = useApi<ProgressSummary>("/api/progress");
-  const percent = data ? Math.round(data.exercises.reduce((s, e) => s + e.percent, 0) / data.exercises.length) : 0;
+  const modules = useApi<ModuleDetail[]>("/api/modules");
+  const progress = useApi<ProgressSummary>("/api/progress");
 
   return (
     <>
       <PageHeader
         eyebrow="Travail"
-        title="Mes modules"
-        description="Modules de l'UE DevSecOps. DEVLAB est conçu pour accueillir les prochains modules au fil de l'année."
+        title="Modules"
+        description="Les modules de l'UE DevSecOps suivis dans DEVLAB, dans l'ordre de l'année."
       />
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="relative overflow-hidden p-6">
-          <div className="grid-bg absolute inset-0 opacity-50" aria-hidden />
-          <div className="relative">
-            <div className="flex items-start justify-between">
-              <div className="grid size-11 place-items-center rounded-xl border border-accent/30 bg-accent/10">
-                <Boxes className="size-5 text-accent" />
+      {modules.error && <ErrorBox message={modules.error} onRetry={modules.reload} />}
+      {modules.loading && !modules.data && <Skeleton className="h-64" />}
+      <ol className="border-t border-fg">
+        {modules.data?.map((module, i) => {
+          const stats = progress.data?.modules.find((m) => m.key === module.key);
+          const current = progress.data?.currentModule === module.key;
+          const count = module.parts.reduce((sum, part) => sum + part.exercises.length, 0);
+          return (
+            <motion.li
+              key={module.key}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.08, duration: 0.5, ease: EASE_INK }}
+              className="grid gap-6 border-b border-line py-10 lg:grid-cols-12"
+            >
+              <div className="lg:col-span-2">
+                <p className={cn("display text-[64px] leading-none", current ? "text-signal" : "text-faint")}>{module.code}</p>
+                {current && <p className="label-xs mt-2 text-signal">Module en cours</p>}
               </div>
-              <Badge tone="accent">Module en cours</Badge>
-            </div>
-            <h2 className="mt-4 text-lg font-semibold">API (+ Git)</h2>
-            <p className="mt-1 text-sm text-muted">
-              Support « 3 - API » — Yamine BAGHDADI. Définition d'une API, types d'API, requests, venv, Git, puis 9
-              exercices : de CatFacts à votre propre API sécurisée.
-            </p>
-            <div className="mt-5">
-              {data ? (
-                <>
-                  <div className="mb-1.5 flex justify-between text-xs">
-                    <span className="text-muted">
-                      {data.done} / {data.total} exercices terminés
-                    </span>
-                    <span className="num font-mono">{percent}%</span>
+              <div className="lg:col-span-6">
+                <h2 className="serif text-[32px] leading-tight">{module.title}</h2>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">{module.support}</p>
+                <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted">{module.summary}</p>
+                <ul className="mt-4 space-y-1 text-[14px] text-fg/85">
+                  {module.parts.map((part) => (
+                    <li key={part.title}>
+                      {part.title} <span className="num font-mono text-[11px] text-faint">· {part.exercises.length}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex flex-col justify-between gap-6 lg:col-span-4">
+                {stats ? (
+                  <div>
+                    <div className="mb-2 flex items-baseline justify-between text-[13px]">
+                      <span className="text-muted">
+                        {stats.done} / {count} exercices terminés
+                      </span>
+                      <span className="num font-mono">{stats.percent}%</span>
+                    </div>
+                    <ProgressBar value={stats.percent} label={`Progression du module ${module.code}`} />
                   </div>
-                  <ProgressBar value={percent} height="h-2" />
-                </>
-              ) : (
-                <Skeleton className="h-6" />
-              )}
-            </div>
-            <div className="mt-5 flex gap-2">
-              <Link to="/exercises">
-                <Button variant="primary" icon={ArrowRight}>
-                  Voir les exercices
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="flex flex-col justify-center border-dashed p-6">
-          <div className="flex items-center gap-3 text-muted">
-            <Lock className="size-5" />
-            <div>
-              <p className="text-sm font-medium text-fg">Modules suivants</p>
-              <p className="mt-0.5 text-sm">
-                Ils seront ajoutés quand les supports de cours seront disponibles (contenu dans
-                <code className="mx-1 rounded bg-surface px-1 font-mono text-xs">backend/app/content/</code>).
-              </p>
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-2 text-xs text-faint">
-            <BookOpen className="size-3.5" /> Projet fil rouge : rubrique dédiée prévue en phase 6.
-          </div>
-        </Card>
-      </div>
+                ) : (
+                  <Skeleton className="h-6" />
+                )}
+                <Link
+                  to={`/exercises?module=${module.key}`}
+                  className="group inline-flex items-center gap-2 self-start text-[14.5px] font-medium"
+                >
+                  Ouvrir les exercices
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                </Link>
+              </div>
+            </motion.li>
+          );
+        })}
+      </ol>
+      <p className="mt-8 max-w-2xl text-[13.5px] text-faint">
+        Un nouveau module s'ajoute dans <code className="font-mono text-[12px]">backend/app/content/</code> : ses
+        exercices apparaissent alors ici, dans la liste des exercices et dans l'Atlas.
+      </p>
     </>
   );
 }

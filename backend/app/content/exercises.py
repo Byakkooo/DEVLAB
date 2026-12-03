@@ -733,7 +733,20 @@ EXERCISES: list[dict] = [
     },
 ]
 
+# Les exercices du module API (ci-dessus) ; ceux du module 4 sont dans module_bdd.py.
+for _exercise in EXERCISES:
+    _exercise.setdefault("module", "api")
+    _exercise.setdefault("code", f"{_exercise['number']:02d}")
+
+from .module_bdd import BDD_EXERCISES  # noqa: E402
+
+for _exercise in BDD_EXERCISES:
+    _exercise.setdefault("module", "bdd")
+EXERCISES.extend(BDD_EXERCISES)
+
 EXERCISES_BY_SLUG = {exercise["slug"]: exercise for exercise in EXERCISES}
+if len(EXERCISES_BY_SLUG) != len(EXERCISES):
+    raise RuntimeError("Deux exercices ont le même slug.")
 
 README_SECTIONS = [
     ("presentation", "Présentation du projet"),

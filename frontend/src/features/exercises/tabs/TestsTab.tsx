@@ -31,6 +31,18 @@ const TEST_PLANS: Record<string, { valid: string[]; invalid: string[] }> = {
     valid: ["Les 9 sections du brouillon README de DEVLAB sont remplies"],
     invalid: ["Section vide → listée dans le détail du contrôle"],
   },
+  "bdd-premiere-route": {
+    valid: ["GET /api/pokemon → 200 et un objet ou une liste JSON non vide", "Bonus : une liste d'au moins deux Pokémon"],
+    invalid: ["Texte ou HTML au lieu de JSON → utilisez jsonify()", "Serveur arrêté → message de connexion"],
+  },
+  "sql-flask": {
+    valid: ["GET /api/jeux → 200 et une liste JSON", "Chaque jeu est un objet avec un titre"],
+    invalid: ["Liste de tuples sans noms de colonnes → utilisez sqlite3.Row puis dict()", "Liste vide → ajoutez des jeux (S2)"],
+  },
+  "sql-recherche": {
+    valid: ["?genre=RPG → uniquement des RPG", "?note_min=90 → uniquement des notes ≥ 90"],
+    invalid: ["Filtre ignoré → des jeux non conformes apparaissent", "Aucun jeu correspondant → ajoutez-en un pour pouvoir vérifier"],
+  },
 };
 
 export function TestsTab({ exercise, onValidated }: { exercise: ExerciseDetail; onValidated: () => void }) {
@@ -46,14 +58,40 @@ export function TestsTab({ exercise, onValidated }: { exercise: ExerciseDetail; 
   const runs = useApi<TestRun[]>(`/api/exercises/${exercise.slug}/runs`);
 
   if (!plan) {
+    const inLab = exercise.lab === "sql" || exercise.lab === "quiz";
     return (
-      <Card>
+      <div className="space-y-8">
         <EmptyState
-          icon={FlaskConical}
-          title="Contrôles automatiques prévus avec le lab"
-          description={`Phase ${exercise.phase}. En attendant, vous pouvez tester votre API dans l'API Playground.`}
+          title={
+            inLab
+              ? "Ici, les vérifications se font dans le laboratoire."
+              : exercise.lab === "code"
+                ? "Cet exercice se vérifie à la main."
+                : "Contrôles automatiques prévus avec le laboratoire."
+          }
+          description={
+            inLab
+              ? "Ouvrez l'étape « Essayer » : chaque réponse est corrigée automatiquement et coche l'étape correspondante."
+              : exercise.lab === "code"
+                ? "Testez vos routes avec le testeur d'API, puis cochez vos étapes dans « Valider »."
+                : `Phase ${exercise.phase}. En attendant, testez votre API avec le testeur d'API.`
+          }
         />
-      </Card>
+        {runs.data && runs.data.length > 0 && (
+          <section>
+            <p className="label-xs mb-3">Historique des vérifications</p>
+            <ul className="border-t border-line">
+              {runs.data.map((run) => (
+                <li key={run.id} className="flex items-start gap-2.5 border-b border-line-soft py-2.5" title={run.detail}>
+                  {run.passed ? <CircleCheck className="mt-0.5 size-3.5 shrink-0 text-accent" /> : <CircleX className="mt-0.5 size-3.5 shrink-0 text-warn" />}
+                  <span className="min-w-0 flex-1 text-[13px]">{run.label}</span>
+                  <span className="shrink-0 text-[11px] text-faint">{timeAgo(run.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     );
   }
 
@@ -122,7 +160,7 @@ export function TestsTab({ exercise, onValidated }: { exercise: ExerciseDetail; 
               <Button variant="primary" icon={FlaskConical} loading={running} onClick={() => run(false)}>
                 {config ? "Tester mon API" : "Lancer le contrôle"}
               </Button>
-              {config && (
+              {config?.referenceTarget && (
                 <Button icon={Server} disabled={running} onClick={() => run(true)}>
                   Tester la référence DEVLAB
                 </Button>

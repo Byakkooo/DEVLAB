@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.0] — 2026-12-03 — Module 4 : Backend et BDD (SQL)
+
+### Ajouté
+- Notion de **module** : M3 (API + Git) et M4 (Backend et BDD), page Modules, onglets par module dans la liste
+  des exercices, Atlas et « où reprendre » qui suivent le module en cours, codes d'exercice (B1, S3…).
+- 13 exercices du module 4 en trois parties : Backend (B1–B2), SQL (S1–S5), GameShelf (S6–S11).
+- **Laboratoire SQL** : SQLite dans le navigateur (`sql.js`), éditeur Monaco, structure des tables (clés
+  primaires et étrangères), base d'exemple GameShelf ou base vide, export `.sqlite`, messages d'erreur expliqués.
+- Correction côté serveur (`services/sql_lab.py`) : la requête de référence reste sur le serveur, seul le
+  résultat est comparé ; détection d'un `UPDATE` / `DELETE` sans `WHERE` ; vérification de structure et de données.
+- Quiz corrigé par le serveur (B1), contrôles réels de la première route, de `/api/jeux` et des filtres GameShelf.
+- Badges CRUD, SQL et GameShelf ; branche de compétences « Bases de données » ; 8 mots ajoutés au glossaire.
+- Tests : `tests/test_module_bdd.py` (15 tests Pytest) et Atlas vérifié module par module (Vitest).
+
 ## [0.4.1] — 2026-12-02
 
 ### Documentation

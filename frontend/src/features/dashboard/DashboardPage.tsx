@@ -21,6 +21,7 @@ import { usePreferences } from "../../context/Preferences";
 import { useToast } from "../../context/Toast";
 import { api } from "../../lib/api";
 import { atlasSummary } from "../../lib/atlas";
+import { MODULE_CODES, MODULE_TITLES } from "../../lib/modules";
 import type { Dashboard } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
 import { cn, formatMs, timeAgo } from "../../lib/utils";
@@ -58,8 +59,10 @@ export function DashboardPage() {
   if (!data) return null;
 
   const { summary } = data;
-  const next = summary.exercises.find((e) => e.status !== "done");
-  const atlas = atlasSummary(statuses);
+  const moduleKey = summary.currentModule;
+  const moduleExercises = summary.exercises.filter((e) => e.module === moduleKey);
+  const next = moduleExercises.find((e) => e.status !== "done") ?? summary.exercises.find((e) => e.status !== "done");
+  const atlas = atlasSummary(statuses, moduleKey);
 
   return (
     <div className="space-y-14">
@@ -75,11 +78,13 @@ export function DashboardPage() {
           {next ? (
             <>
               <h1 id="resume-heading" className="mt-4">
-                <span className="block font-mono text-[13px] text-signal">EX—{String(next.number).padStart(2, "0")}</span>
+                <span className="block font-mono text-[13px] text-signal">
+                  {MODULE_CODES[next.module]} · {MODULE_TITLES[next.module]} · EX—{next.code}
+                </span>
                 <RevealText text={next.title} className="display mt-2 block text-[48px] sm:text-[64px]" />
               </h1>
               <div className="mt-6 flex max-w-lg items-center gap-4">
-                <ProgressBar value={next.percent} label={`Progression de l'exercice ${next.number}`} />
+                <ProgressBar value={next.percent} label={`Progression de l'exercice ${next.code}`} />
                 <span className="num shrink-0 font-mono text-[12px] text-muted">
                   {next.checked}/{next.total} étapes
                 </span>
@@ -157,33 +162,37 @@ export function DashboardPage() {
       </section>
 
       {/* ------------------------------------------------ Atlas */}
-      <Section label="Fig. 01 — Atlas des notions" title="Ce que vous savez déjà, ce qui vient ensuite" action={<AtlasLegend />}>
+      <Section
+        label={`Fig. 01 — Atlas des notions · ${MODULE_CODES[moduleKey]}`}
+        title="Ce que vous savez déjà, ce qui vient ensuite"
+        action={<AtlasLegend />}
+      >
         <div className="grid-bg border border-line bg-card/50 px-2 pb-4 pt-8 sm:px-6">
-          <Atlas statuses={statuses} compact />
+          <Atlas statuses={statuses} compact module={moduleKey} />
         </div>
       </Section>
 
       {/* ------------------------------------------------ Exercices + journal */}
       <div className="grid gap-12 lg:grid-cols-12">
         <Section
-          label="Index"
-          title="Exercices du module"
+          label={`Index · ${MODULE_CODES[moduleKey]}`}
+          title={MODULE_TITLES[moduleKey]}
           className="lg:col-span-7"
           action={
-            <Link to="/exercises" className="text-[13px] text-muted hover:text-fg">
+            <Link to={`/exercises?module=${moduleKey}`} className="text-[13px] text-muted hover:text-fg">
               Tout voir →
             </Link>
           }
         >
           <ol>
-            {summary.exercises.map((exercise) => (
+            {moduleExercises.map((exercise) => (
               <li key={exercise.slug}>
                 <Link
                   to={`/exercises/${exercise.slug}`}
                   className="group grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 border-b border-line-soft py-3.5 transition-colors hover:bg-card/60"
                 >
                   <span className={cn("num font-mono text-[12px]", exercise.slug === next?.slug ? "text-signal" : "text-faint")}>
-                    EX—{String(exercise.number).padStart(2, "0")}
+                    EX—{exercise.code}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[15px] transition-transform duration-200 group-hover:translate-x-0.5">

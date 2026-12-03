@@ -70,6 +70,11 @@ jobs:
           curl -fs http://localhost:5050/ | grep -q '<div id="root">'
           curl -fs http://localhost:5050/exercises/catfacts | grep -q '<div id="root">'
           curl -fs http://localhost:5050/api/exercises | grep -q '"slug"'
+          curl -fs http://localhost:5050/api/modules | grep -q '"bdd"'
+          curl -fs 'http://localhost:5050/api/exercises?module=bdd' | grep -q 'sql-lire-trier'
+          wasm=$(docker exec devlab sh -c 'ls /app/frontend/dist/assets' | grep '\.wasm$' | head -1)
+          test -n "$wasm"
+          curl -fsI "http://localhost:5050/assets/$wasm" | grep -qi 'content-type: application/wasm'
           test "$(docker inspect --format '{{.Config.User}}' devlab)" = "devlab"
       - name: Les données survivent à un redémarrage
         run: |

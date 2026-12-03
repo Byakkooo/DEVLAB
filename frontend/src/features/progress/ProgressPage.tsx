@@ -123,7 +123,7 @@ export default function ProgressPage() {
                 <div key={e.slug}>
                   <div className="mb-1 flex justify-between text-xs">
                     <span>
-                      <span className="font-mono text-faint">Ex{e.number}</span> {e.title}
+                      <span className="font-mono text-faint">{e.code}</span> {e.title}
                     </span>
                     <span className="num font-mono text-faint">
                       {e.checked}/{e.total}

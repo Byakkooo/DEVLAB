@@ -30,6 +30,19 @@ Objectif : pouvoir tout expliquer à l'oral.
 Exemples dans DEVLAB : `PUT /api/exercises/<slug>/checklist/<item>` (on fixe l'état), `PATCH /api/tasks/<id>`
 (on ne modifie qu'un champ), `DELETE /api/ai-logs/<id>`.
 
+## Backend et bases de données (module 4)
+
+| Notion | À retenir | Où le voir |
+|---|---|---|
+| CRUD | Create / Read / Update / Delete ↔ POST / GET / PUT-PATCH / DELETE | Exercice B1 |
+| Table, ligne, colonne | Une table = un type d'objet ; une ligne = un enregistrement | Laboratoire SQL, structure |
+| Clé primaire | Identifiant unique et stable (`id INTEGER PRIMARY KEY`) | Exercice S1 |
+| Clé étrangère | Colonne qui pointe vers l'`id` d'une autre table (`REFERENCES`) | Exercice S1, `jeux.utilisateur_id` |
+| SELECT / WHERE / ORDER BY / LIMIT | Lire, filtrer, trier, limiter | Exercices S3, S4, S10 |
+| UPDATE / DELETE sans WHERE | Modifie ou supprime **toutes** les lignes | Exercice S5 (détecté par le correcteur) |
+| JOIN … ON | Rassembler deux tables par leur clé | Exercice S11 |
+| Requête paramétrée | `execute("… WHERE id = ?", (id,))` : la saisie reste une donnée, jamais du SQL | Exercices S6 à S9 |
+
 ## Qualité logicielle
 
 - **Tests sans réseau** : `monkeypatch` remplace `requests.get` → tests rapides et reproductibles (`tests/conftest.py`).
@@ -40,7 +53,7 @@ Exemples dans DEVLAB : `PUT /api/exercises/<slug>/checklist/<item>` (on fixe l'�
 
 - **SSRF** : pourquoi un « proxy » doit avoir une liste blanche (`services/playground.py`).
 - **Secrets** : `.env`, `os.getenv`, `.gitignore`, ne jamais logger un token.
-- **Injection SQL** évitée par l'ORM ; **XSS** évité par l'échappement (React, Jinja).
+- **Injection SQL** évitée par l'ORM dans DEVLAB et par les requêtes paramétrées (`?`) dans GameShelf ; **XSS** évité par l'échappement (React, Jinja).
 - **Moindre privilège** : backend sur `127.0.0.1`, pas d'exécution de code.
 - **SAST** (Bandit : analyse le code) vs **SCA** (pip-audit : analyse les dépendances).
 

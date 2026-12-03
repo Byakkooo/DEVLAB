@@ -6,7 +6,7 @@
  * - "todo"     : pas encore abordée.
  * Les coordonnées (viewBox 1000 × 560) suivent l'ordre du module, de gauche à droite.
  */
-import type { ExerciseStatus } from "./types";
+import type { ExerciseStatus, ModuleKey } from "./types";
 
 export type Concept = {
   id: string;
@@ -19,20 +19,33 @@ export type Concept = {
 
 export type ConceptState = "acquired" | "progress" | "todo";
 
-/** Numéro d'exercice (affiché « Ex. 1 ») pour chaque slug. */
-export const EXERCISE_NUMBERS: Record<string, number> = {
-  catfacts: 1,
-  pokeapi: 2,
-  "flask-routes": 3,
-  readme: 4,
-  "pokemon-tcg": 5,
-  tmdb: 6,
-  bank: 7,
-  "secure-todo": 8,
-  "free-api": 9,
+/** Code d'exercice affiché (« Ex. 01 », « Ex. S3 ») pour chaque slug. */
+export const EXERCISE_CODES: Record<string, string> = {
+  catfacts: "01",
+  pokeapi: "02",
+  "flask-routes": "03",
+  readme: "04",
+  "pokemon-tcg": "05",
+  tmdb: "06",
+  bank: "07",
+  "secure-todo": "08",
+  "free-api": "09",
+  "bdd-crud-http": "B1",
+  "bdd-premiere-route": "B2",
+  "sql-creer-base": "S1",
+  "sql-inserer": "S2",
+  "sql-lire-trier": "S3",
+  "sql-lire-trier-bonus": "S4",
+  "sql-modifier-supprimer": "S5",
+  "sql-flask": "S6",
+  "sql-formulaire": "S7",
+  "sql-modifier-supprimer-site": "S8",
+  "sql-recherche": "S9",
+  "sql-top5": "S10",
+  "sql-jointures": "S11",
 };
 
-export const CONCEPTS: Concept[] = [
+const API_CONCEPTS: Concept[] = [
   { id: "api", label: "API", x: 70, y: 280, exercises: ["catfacts"], definition: "Un programme qui répond aux questions d'autres programmes." },
   { id: "http", label: "HTTP", x: 165, y: 175, exercises: ["catfacts"], definition: "Le protocole des échanges requête → réponse sur le web." },
   { id: "get", label: "GET", x: 175, y: 380, exercises: ["catfacts"], definition: "La méthode pour lire une ressource sans la modifier." },
@@ -56,7 +69,7 @@ export const CONCEPTS: Concept[] = [
 ];
 
 /** Liens « cette notion s'appuie sur… » (ordre pédagogique). */
-export const LINKS: [string, string][] = [
+const API_LINKS: [string, string][] = [
   ["api", "http"],
   ["api", "get"],
   ["http", "status"],
@@ -86,6 +99,69 @@ export const LINKS: [string, string][] = [
   ["hash", "design"],
 ];
 
+/** Module 4 : du CRUD côté backend jusqu'aux jointures SQL. */
+const BDD_CONCEPTS: Concept[] = [
+  { id: "crud", label: "CRUD", x: 70, y: 280, exercises: ["bdd-crud-http"], definition: "Create, Read, Update, Delete : les quatre opérations de toute application." },
+  { id: "methodes", label: "Méthodes HTTP", x: 175, y: 150, exercises: ["bdd-crud-http"], definition: "GET lit, POST crée, PUT/PATCH modifient, DELETE supprime." },
+  { id: "codes", label: "Codes de statut", x: 180, y: 410, exercises: ["bdd-crud-http"], definition: "200, 201, 400, 404, 500 : ce que la réponse veut dire." },
+  { id: "route", label: "Route Flask", x: 300, y: 270, exercises: ["bdd-premiere-route"], definition: "Une URL et une méthode associées à une fonction Python." },
+  { id: "jsonify", label: "jsonify", x: 320, y: 110, exercises: ["bdd-premiere-route"], definition: "Transforme un dictionnaire ou une liste Python en réponse JSON." },
+  { id: "persistance", label: "Persistance", x: 300, y: 470, exercises: ["sql-creer-base"], definition: "Une donnée qui survit à l'arrêt du programme, car stockée sur le disque." },
+  { id: "table", label: "Tables", x: 430, y: 370, exercises: ["sql-creer-base"], definition: "Une feuille de données : colonnes = caractéristiques, lignes = enregistrements." },
+  { id: "pk", label: "Clé primaire", x: 450, y: 510, exercises: ["sql-creer-base"], definition: "Un identifiant unique et définitif pour chaque ligne." },
+  { id: "fk", label: "Clé étrangère", x: 590, y: 470, exercises: ["sql-creer-base"], definition: "Une colonne qui pointe vers la clé primaire d'une autre table." },
+  { id: "insert", label: "INSERT INTO", x: 450, y: 220, exercises: ["sql-inserer"], definition: "Ajouter une ligne dans une table." },
+  { id: "params", label: "Requêtes paramétrées", x: 560, y: 100, exercises: ["sql-inserer", "sql-formulaire"], definition: "Les ? remplacent les valeurs : aucune saisie ne devient du SQL (anti-injection)." },
+  { id: "select", label: "SELECT", x: 570, y: 310, exercises: ["sql-lire-trier"], definition: "Lire des colonnes d'une table." },
+  { id: "where", label: "WHERE", x: 690, y: 400, exercises: ["sql-lire-trier", "sql-lire-trier-bonus"], definition: "Ne garder que les lignes qui respectent une condition." },
+  { id: "order", label: "ORDER BY · LIMIT", x: 690, y: 230, exercises: ["sql-lire-trier", "sql-top5"], definition: "Trier les résultats, puis n'en garder que les premiers." },
+  { id: "update", label: "UPDATE · DELETE", x: 800, y: 500, exercises: ["sql-modifier-supprimer"], definition: "Modifier ou supprimer des lignes. Toujours avec un WHERE." },
+  { id: "flaskdb", label: "Flask ↔ SQLite", x: 720, y: 90, exercises: ["sql-flask"], definition: "Une route qui interroge la base et renvoie les lignes en JSON." },
+  { id: "post", label: "Formulaire POST", x: 850, y: 170, exercises: ["sql-formulaire"], definition: "Le navigateur envoie un jeu, Flask valide puis l'insère." },
+  { id: "crudsite", label: "CRUD complet", x: 920, y: 300, exercises: ["sql-modifier-supprimer-site"], definition: "Créer, lire, modifier et supprimer depuis l'interface." },
+  { id: "filtres", label: "Filtres", x: 810, y: 350, exercises: ["sql-recherche"], definition: "Des paramètres d'URL qui construisent un WHERE adapté." },
+  { id: "top5", label: "Top 5", x: 920, y: 80, exercises: ["sql-top5"], definition: "Les cinq jeux les mieux notés : ORDER BY note DESC LIMIT 5." },
+  { id: "join", label: "JOIN … ON", x: 930, y: 470, exercises: ["sql-jointures"], definition: "Rassembler les lignes de deux tables qui se correspondent." },
+];
+
+const BDD_LINKS: [string, string][] = [
+  ["crud", "methodes"],
+  ["crud", "codes"],
+  ["methodes", "route"],
+  ["codes", "route"],
+  ["route", "jsonify"],
+  ["route", "persistance"],
+  ["persistance", "table"],
+  ["table", "pk"],
+  ["pk", "fk"],
+  ["table", "insert"],
+  ["insert", "params"],
+  ["table", "select"],
+  ["select", "where"],
+  ["select", "order"],
+  ["where", "update"],
+  ["fk", "join"],
+  ["select", "join"],
+  ["jsonify", "flaskdb"],
+  ["route", "flaskdb"],
+  ["flaskdb", "post"],
+  ["params", "post"],
+  ["post", "crudsite"],
+  ["update", "crudsite"],
+  ["where", "filtres"],
+  ["flaskdb", "filtres"],
+  ["order", "top5"],
+];
+
+export const ATLASES: Record<ModuleKey, { concepts: Concept[]; links: [string, string][] }> = {
+  api: { concepts: API_CONCEPTS, links: API_LINKS },
+  bdd: { concepts: BDD_CONCEPTS, links: BDD_LINKS },
+};
+
+/** Compatibilité : l'Atlas du module API. */
+export const CONCEPTS = API_CONCEPTS;
+export const LINKS = API_LINKS;
+
 export function conceptState(concept: Concept, statuses: Record<string, ExerciseStatus | undefined>): ConceptState {
   const values = concept.exercises.map((slug) => statuses[slug] ?? "todo");
   if (values.every((v) => v === "done")) return "acquired";
@@ -93,14 +169,15 @@ export function conceptState(concept: Concept, statuses: Record<string, Exercise
   return "todo";
 }
 
-export function atlasSummary(statuses: Record<string, ExerciseStatus | undefined>) {
-  const states = CONCEPTS.map((c) => conceptState(c, statuses));
-  const next = CONCEPTS.find((_concept, i) => states[i] !== "acquired");
+export function atlasSummary(statuses: Record<string, ExerciseStatus | undefined>, module: ModuleKey = "api") {
+  const { concepts } = ATLASES[module];
+  const states = concepts.map((c) => conceptState(c, statuses));
+  const next = concepts.find((_concept, i) => states[i] !== "acquired");
   return {
     states,
     acquired: states.filter((s) => s === "acquired").length,
     inProgress: states.filter((s) => s === "progress").length,
-    total: CONCEPTS.length,
+    total: concepts.length,
     nextId: next?.id ?? null,
   };
 }

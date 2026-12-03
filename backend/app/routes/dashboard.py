@@ -3,6 +3,7 @@
 from flask import Blueprint, jsonify, request
 
 from ..content.exercises import EXERCISES
+from ..content.modules import MODULES
 from ..content.platform import DEVSECOPS_LOOP, ROADMAP
 from ..models import Activity, ApiCheck, ChecklistState, Task, TestRun
 from ..services.progress import compute_summary
@@ -55,6 +56,7 @@ def _loop_with_tasks() -> list[dict]:
                 entry = {
                     "exercise": exercise["slug"],
                     "number": exercise["number"],
+                    "code": exercise["code"],
                     "label": item["label"],
                 }
                 (done if states.get((exercise["slug"], item["key"])) else remaining).append(entry)
@@ -75,12 +77,11 @@ def dashboard():
     activity = Activity.query.order_by(Activity.created_at.desc(), Activity.id.desc()).limit(8)
     roadmap_done = sum(1 for p in ROADMAP for _, s in p["items"] if s == "done")
     roadmap_total = sum(len(p["items"]) for p in ROADMAP)
-    module_exercises = [e for e in summary["exercises"]]
-    module_percent = round(sum(e["percent"] for e in module_exercises) / len(module_exercises))
+    current = next(m for m in summary["modules"] if m["key"] == summary["currentModule"])
     return jsonify(
         {
             "summary": summary,
-            "module": {"key": "api", "title": "API (+ Git)", "percent": module_percent},
+            "module": current,
             "recentRuns": [r.to_dict() for r in recent_runs],
             "tasks": [t.to_dict() for t in tasks],
             "activity": [a.to_dict() for a in activity],
@@ -92,4 +93,21 @@ def dashboard():
             "pipeline": {"status": "not_connected", "phase": 5},
             "workTime": {"status": "not_tracked"},
         }
+    )
+
+
+@bp.get("/modules")
+def modules():
+    summary = {e["slug"]: e for e in compute_summary()["exercises"]}
+    return jsonify(
+        [
+            {
+                **{k: module[k] for k in ("key", "code", "title", "support", "summary")},
+                "parts": [
+                    {"title": part["title"], "exercises": [summary[slug] for slug in part["slugs"]]}
+                    for part in module["parts"]
+                ],
+            }
+            for module in MODULES
+        ]
     )

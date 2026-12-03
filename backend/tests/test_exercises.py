@@ -2,8 +2,9 @@
 
 
 def test_list_exercises(client):
-    data = client.get("/api/exercises").get_json()
+    data = client.get("/api/exercises?module=api").get_json()
     assert [e["number"] for e in data] == list(range(1, 10))
+    assert {e["module"] for e in client.get("/api/exercises").get_json()} == {"api", "bdd"}
     assert data[0]["progress"]["status"] == "todo"
 
 

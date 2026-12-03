@@ -21,6 +21,14 @@ export const GLOSSARY: Record<string, string> = {
   "header": "Une information technique jointe à la requête (format attendu, jeton d'accès…).",
   markdown: "Une façon simple d'écrire du texte mis en forme : # Titre, **gras**, - liste.",
   git: "L'outil qui garde l'historique de votre code et permet de le partager sur GitHub.",
+  crud: "Create, Read, Update, Delete : créer, lire, modifier, supprimer. Les quatre opérations de toute application.",
+  sql: "Le langage pour parler à une base de données : SELECT pour lire, INSERT pour ajouter, UPDATE pour modifier, DELETE pour supprimer.",
+  sqlite: "Une base de données rangée dans un simple fichier : rien à installer, idéale pour apprendre.",
+  table: "Une feuille de données : chaque colonne est une caractéristique, chaque ligne un enregistrement.",
+  "clé primaire": "Un identifiant unique et définitif pour chaque ligne (souvent la colonne id).",
+  "clé étrangère": "Une colonne qui contient l'id d'une ligne d'une autre table : c'est ce qui relie les tables.",
+  jointure: "Une requête qui rassemble les lignes de deux tables qui se correspondent (JOIN … ON).",
+  "injection sql": "Une attaque où une saisie devient du code SQL. On s'en protège avec des requêtes paramétrées (?).",
 };
 
 export function definition(term: string): string | undefined {

@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { PageHelp } from "../../components/Guidance";
-import { EASE_INK, ErrorBox, PageHeader, ProgressBar, Skeleton } from "../../components/ui";
-import type { ExerciseSummary } from "../../lib/types";
+import { EASE_INK, ErrorBox, PageHeader, ProgressBar, Skeleton, Tabs } from "../../components/ui";
+import type { ExerciseSummary, ModuleDetail, ModuleKey } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
 import { cn } from "../../lib/utils";
 
@@ -37,7 +37,7 @@ function ExerciseRow({ exercise, index }: { exercise: ExerciseSummary; index: nu
         className="group grid grid-cols-[4rem_1fr] gap-x-4 gap-y-3 border-b border-line py-7 sm:grid-cols-[6rem_1fr_11rem_2rem] sm:items-center"
       >
         <span className="display num text-[44px] leading-none text-faint transition-colors duration-300 group-hover:text-signal sm:text-[56px]">
-          {String(exercise.number).padStart(2, "0")}
+          {exercise.code}
         </span>
         <span className="min-w-0">
           <span className="serif block text-[26px] leading-tight transition-transform duration-300 group-hover:translate-x-1 sm:text-[30px]">
@@ -66,56 +66,62 @@ function ExerciseRow({ exercise, index }: { exercise: ExerciseSummary; index: nu
 
 export default function ExercisesPage() {
   const { data, error, loading, reload } = useApi<ExerciseSummary[]>("/api/exercises");
-  const withLab = data?.filter((e) => e.labAvailable) ?? [];
-  const later = data?.filter((e) => !e.labAvailable) ?? [];
+  const modules = useApi<ModuleDetail[]>("/api/modules");
+  const progress = useApi<{ currentModule: ModuleKey }>("/api/progress");
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("module");
+  const active = (modules.data?.find((m) => m.key === requested)?.key ?? progress.data?.currentModule ?? "api") as ModuleKey;
+  const module = modules.data?.find((m) => m.key === active);
+  const bySlug = new Map((data ?? []).map((e) => [e.slug, e]));
+  let index = 0;
 
   return (
     <>
       <PageHeader
-        eyebrow="Module API (+ Git) · support de Yamine BAGHDADI"
+        eyebrow={module ? `${module.code} · ${module.support}` : "Exercices"}
         title="Exercices"
-        description="Neuf expériences, dans l'ordre du cours. Chacune s'appuie sur la précédente."
+        description={module?.summary ?? "Les exercices de vos modules de cours, dans l'ordre."}
       />
+      {modules.data && (
+        <div className="-mt-4 mb-10 border-b border-line">
+          <Tabs
+            layoutId="module-tab"
+            value={active}
+            onChange={(key) => setParams({ module: key }, { replace: true })}
+            tabs={modules.data.map((m) => ({ key: m.key, label: `${m.code} · ${m.title}` }))}
+          />
+        </div>
+      )}
       <PageHelp id="exercises" title="Par où commencer ?">
-        Faites les exercices <strong>dans l'ordre</strong>, en commençant par le 01. Les petites barres indiquent la
-        difficulté. Les exercices de la seconde partie ont déjà leurs consignes ; leur espace interactif arrive plus tard.
+        Choisissez votre module en haut, puis faites les exercices <strong>dans l'ordre</strong> : chacun s'appuie sur le
+        précédent. Les petites barres indiquent la difficulté.
       </PageHelp>
-      {error && <ErrorBox message={error} onRetry={reload} />}
-      {loading && !data && (
+      {(error || modules.error) && <ErrorBox message={error ?? modules.error ?? ""} onRetry={reload} />}
+      {(loading || modules.loading) && !module && (
         <div className="space-y-6" aria-busy="true">
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-24" />
           ))}
         </div>
       )}
-      {data && (
-        <div className="space-y-16">
-          <section aria-labelledby="with-lab">
-            <div className="flex items-baseline justify-between border-b border-fg pb-3">
-              <h2 id="with-lab" className="label-xs text-fg">
-                Partie I — avec laboratoire interactif
-              </h2>
-              <span className="num font-mono text-[11px] text-faint">{withLab.length} exercices</span>
-            </div>
-            <ol>
-              {withLab.map((exercise, i) => (
-                <ExerciseRow key={exercise.slug} exercise={exercise} index={i} />
-              ))}
-            </ol>
-          </section>
-          <section aria-labelledby="later">
-            <div className="flex items-baseline justify-between border-b border-fg pb-3">
-              <h2 id="later" className="label-xs text-fg">
-                Partie II — consignes disponibles, laboratoire en phase 3
-              </h2>
-              <span className="num font-mono text-[11px] text-faint">{later.length} exercices</span>
-            </div>
-            <ol>
-              {later.map((exercise, i) => (
-                <ExerciseRow key={exercise.slug} exercise={exercise} index={i + withLab.length} />
-              ))}
-            </ol>
-          </section>
+      {data && module && (
+        <div className="space-y-16" key={module.key}>
+          {module.parts.map((part) => {
+            const items = part.exercises.map((e) => bySlug.get(e.slug)).filter((e): e is ExerciseSummary => !!e);
+            return (
+              <section key={part.title} aria-label={part.title}>
+                <div className="flex items-baseline justify-between border-b border-fg pb-3">
+                  <h2 className="label-xs text-fg">{part.title}</h2>
+                  <span className="num font-mono text-[11px] text-faint">{items.length} exercices</span>
+                </div>
+                <ol>
+                  {items.map((exercise) => (
+                    <ExerciseRow key={exercise.slug} exercise={exercise} index={index++} />
+                  ))}
+                </ol>
+              </section>
+            );
+          })}
         </div>
       )}
     </>

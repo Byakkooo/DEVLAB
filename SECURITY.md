@@ -15,6 +15,7 @@ Internet) sans une analyse de risques préalable.
 | Déni de service par API lente | Timeout systématique (`HTTP_TIMEOUT`), taille de réponse plafonnée à 2 Mo | `services/http_client.py`, `playground.py` |
 | Fuite de secrets | `.env` ignoré par Git ; `Authorization` jamais stocké ; paramètres/headers contenant `token`, `key`, `secret`… masqués dans l'historique ; token remplacé par `<VOTRE_TOKEN>` dans le code généré | `routes/playground.py`, `codegen.ts` |
 | Injection SQL | ORM SQLAlchemy (requêtes paramétrées) | `models.py` |
+| Laboratoire SQL (module 4) | Le SQL de l'étudiant s'exécute uniquement dans son navigateur (SQLite WebAssembly) ; le serveur ne reçoit que des résultats (≤ 500 lignes, ≤ 40 colonnes, valeurs simples) et exécute seulement ses propres requêtes de référence sur une base en mémoire ; références et réponses des quiz jamais envoyées au navigateur | `services/sql_lab.py`, `routes/exercises.py` + tests |
 | XSS | React échappe le texte ; Markdown rendu sans HTML brut ; Jinja recommandé dans les solutions | `components/Markdown.tsx` |
 | Exécution de code arbitraire | Aucun `exec`, `eval`, `subprocess` déclenché par HTTP ; le code du Workspace est seulement stocké | tout le backend |
 | Fuite d'informations techniques | Erreurs renvoyées en JSON générique, trace uniquement dans les logs serveur | `app/__init__.py` |

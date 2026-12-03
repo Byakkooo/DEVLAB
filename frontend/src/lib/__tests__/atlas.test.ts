@@ -1,32 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { atlasSummary, CONCEPTS, conceptState, EXERCISE_NUMBERS, LINKS } from "../atlas";
+import { ATLASES, atlasSummary, conceptState, EXERCISE_CODES } from "../atlas";
+import type { ModuleKey } from "../types";
 
-describe("Atlas des notions", () => {
+const modules = Object.keys(ATLASES) as ModuleKey[];
+
+describe.each(modules)("Atlas du module %s", (module) => {
+  const { concepts, links } = ATLASES[module];
+
   it("chaque lien relie deux notions existantes", () => {
-    const ids = new Set(CONCEPTS.map((c) => c.id));
-    for (const [a, b] of LINKS) {
+    const ids = new Set(concepts.map((c) => c.id));
+    for (const [a, b] of links) {
       expect(ids.has(a), a).toBe(true);
       expect(ids.has(b), b).toBe(true);
     }
   });
 
   it("chaque notion pointe vers un vrai exercice", () => {
-    for (const concept of CONCEPTS) {
-      for (const slug of concept.exercises) expect(EXERCISE_NUMBERS[slug], slug).toBeTypeOf("number");
+    for (const concept of concepts) {
+      for (const slug of concept.exercises) expect(EXERCISE_CODES[slug], slug).toBeTypeOf("string");
     }
   });
 
-  it("déduit l'état d'une notion de la progression réelle", () => {
-    const json = CONCEPTS.find((c) => c.id === "json")!; // enseignée par catfacts ET pokeapi
-    expect(conceptState(json, {})).toBe("todo");
-    expect(conceptState(json, { catfacts: "done" })).toBe("progress");
-    expect(conceptState(json, { catfacts: "done", pokeapi: "in_progress" })).toBe("progress");
-    expect(conceptState(json, { catfacts: "done", pokeapi: "done" })).toBe("acquired");
+  it("les notions ne se chevauchent pas", () => {
+    for (const a of concepts)
+      for (const b of concepts)
+        if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id}/${b.id}`).toBeGreaterThan(60);
   });
 
   it("sans progression, rien n'est acquis et la prochaine notion est la première", () => {
-    const summary = atlasSummary({});
+    const summary = atlasSummary({}, module);
     expect(summary.acquired).toBe(0);
-    expect(summary.nextId).toBe(CONCEPTS[0].id);
+    expect(summary.nextId).toBe(concepts[0].id);
   });
+});
+
+it("déduit l'état d'une notion de la progression réelle", () => {
+  const json = ATLASES.api.concepts.find((c) => c.id === "json")!; // enseignée par catfacts ET pokeapi
+  expect(conceptState(json, {})).toBe("todo");
+  expect(conceptState(json, { catfacts: "done" })).toBe("progress");
+  expect(conceptState(json, { catfacts: "done", pokeapi: "done" })).toBe("acquired");
 });

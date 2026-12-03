@@ -30,7 +30,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     }));
     const exerciseCommands = (exercises ?? []).map((e) => ({
       id: `ex-${e.slug}`,
-      label: `Exercice ${e.number} — ${e.title}`,
+      label: `Exercice ${e.code} — ${e.title}`,
       hint: e.subtitle,
       to: `/exercises/${e.slug}`,
       icon: FileCode,

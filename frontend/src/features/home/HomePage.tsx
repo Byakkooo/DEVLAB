@@ -6,10 +6,10 @@ import { Atlas, AtlasLegend } from "../../components/Atlas";
 import { Wordmark } from "../../components/layout/Brand";
 import { RequestFlow, type FlowState } from "../../components/RequestFlow";
 import { ThemeToggle } from "../../components/ThemeToggle";
-import { Button, EASE_INK, InkUnderline, RevealText } from "../../components/ui";
+import { Button, EASE_INK, InkUnderline, RevealText, Tabs } from "../../components/ui";
 import { usePreferences } from "../../context/Preferences";
 import { atlasSummary } from "../../lib/atlas";
-import type { ProgressSummary } from "../../lib/types";
+import type { ModuleKey, ProgressSummary } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
 
 const METHOD = [
@@ -20,7 +20,8 @@ const METHOD = [
 ];
 
 const FEATURES = [
-  { to: "/exercises", name: "Exercices du module API", text: "9 exercices, labs interactifs pour les 4 premiers" },
+  { to: "/exercises?module=api", name: "Module API (+ Git)", text: "9 exercices, laboratoires interactifs pour les 4 premiers" },
+  { to: "/exercises?module=bdd", name: "Module Backend et SQL", text: "13 exercices, quiz et laboratoire SQL corrigé automatiquement" },
   { to: "/playground", name: "Tester une API", text: "Client HTTP sécurisé, code Python et curl générés" },
   { to: "/json", name: "Lire du JSON", text: "Arborescence, chemin → code Python" },
   { to: "/progress", name: "Progression", text: "XP et badges calculés depuis vos actions réelles" },
@@ -65,8 +66,13 @@ export default function HomePage() {
     () => Object.fromEntries((progress.data?.exercises ?? []).map((e) => [e.slug, e.status])),
     [progress.data],
   );
-  const summary = atlasSummary(statuses);
-  const next = progress.data?.exercises.find((e) => e.status !== "done");
+  const [atlasModule, setAtlasModule] = useState<ModuleKey | null>(null);
+  const currentModule = progress.data?.currentModule ?? "api";
+  const shownModule = atlasModule ?? currentModule;
+  const summary = atlasSummary(statuses, shownModule);
+  const next =
+    progress.data?.exercises.find((e) => e.module === currentModule && e.status !== "done") ??
+    progress.data?.exercises.find((e) => e.status !== "done");
   const demo = useDemoFlow(!reducedMotion);
 
   // Parallaxe du grand chiffre de section au défilement
@@ -117,7 +123,7 @@ export default function HomePage() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.6 }}
               >
-                Carnet de laboratoire · Module API (+ Git) · GCS1
+                Carnet de laboratoire · API et Backend SQL · GCS1
               </motion.p>
               <h1 className="display mt-6 text-[52px] sm:text-[76px] lg:text-[96px]">
                 <RevealText text="Apprendre les API" className="block" />
@@ -149,11 +155,11 @@ export default function HomePage() {
               <div className="flex flex-wrap gap-3">
                 <Link to={next ? `/exercises/${next.slug}` : "/exercises"}>
                   <Button variant="primary" icon={ArrowRight}>
-                    {next ? (next.status === "todo" && next.number === 1 ? "Commencer l'exercice 1" : `Reprendre l'exercice ${next.number}`) : "Voir les exercices"}
+                    {next ? (next.status === "todo" && next.number === 1 ? `Commencer l'exercice ${next.code}` : `Reprendre l'exercice ${next.code}`) : "Voir les exercices"}
                   </Button>
                 </Link>
                 <Link to="/exercises">
-                  <Button variant="ghost">Les 9 exercices</Button>
+                  <Button variant="ghost">Tous les exercices</Button>
                 </Link>
               </div>
             </motion.div>
@@ -162,8 +168,19 @@ export default function HomePage() {
 
         {/* ------------------------------------------------ Figure 01 : l'Atlas */}
         <section id="atlas" className="mx-auto max-w-[1320px] scroll-mt-20 px-5 sm:px-10" aria-labelledby="atlas-heading">
+          <div className="mb-4 flex justify-end border-b border-line">
+            <Tabs
+              layoutId="home-atlas"
+              value={shownModule}
+              onChange={setAtlasModule}
+              tabs={[
+                { key: "api", label: "M3 · API" },
+                { key: "bdd", label: "M4 · Backend et SQL" },
+              ]}
+            />
+          </div>
           <div className="corners grid-bg border border-line bg-card/60 px-3 pb-6 pt-10 sm:px-8">
-            <Atlas statuses={statuses} />
+            <Atlas statuses={statuses} module={shownModule} />
           </div>
           <div className="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-8">
             <div className="max-w-2xl">

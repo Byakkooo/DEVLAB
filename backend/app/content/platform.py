@@ -19,7 +19,7 @@ ROADMAP = [
     },
     {
         "phase": 2,
-        "title": "Module API",
+        "title": "Modules API et Backend / BDD",
         "items": [
             ("Système pédagogique des exercices (7 onglets)", "done"),
             ("Exercice 1 — CatFacts", "done"),
@@ -29,6 +29,10 @@ ROADMAP = [
             ("API Playground (historique, favoris, curl/Python, export)", "done"),
             ("Monitoring élémentaire + /health", "done"),
             ("JSON Explorer", "done"),
+            ("Module 4 — navigation et progression par module", "done"),
+            ("Module 4 — quiz CRUD et première route Flask", "done"),
+            ("Module 4 — laboratoire SQL (SQLite dans le navigateur)", "done"),
+            ("Module 4 — GameShelf : Flask + SQLite", "done"),
         ],
     },
     {

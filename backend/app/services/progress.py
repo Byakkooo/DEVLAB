@@ -6,6 +6,7 @@ Les badges DEVLAB sont une motivation personnelle, pas une validation officielle
 """
 
 from ..content.exercises import EXERCISES, EXERCISES_BY_SLUG
+from ..content.modules import MODULES
 from ..extensions import db
 from ..models import Activity, AiLog, ChecklistState, PlaygroundRequest, TestRun
 
@@ -29,6 +30,7 @@ SKILL_BRANCHES = [
     ("devsecops", "DevSecOps"),
     ("security", "Security"),
     ("testing", "Testing"),
+    ("database", "Bases de données"),
 ]
 
 
@@ -96,6 +98,8 @@ def compute_summary() -> dict:
             {
                 "slug": exercise["slug"],
                 "number": exercise["number"],
+                "code": exercise["code"],
+                "module": exercise["module"],
                 "title": exercise["title"],
                 **progress,
             }
@@ -126,6 +130,8 @@ def compute_summary() -> dict:
         "playgroundRequests": playground_count,
         "badges": _badges(done_slugs, ai_logs, playground_count, passed_runs),
         "skills": _skills(by_slug),
+        "modules": _modules(exercises),
+        "currentModule": current_module(exercises),
     }
 
 
@@ -155,6 +161,31 @@ def _badges(done: set[str], ai_logs: int, playground: int, passed: int) -> list[
             {"catfacts", "pokeapi", "flask-routes", "readme"} <= done,
         ),
         ("ai-transparency", "Transparence IA", "Déclarer une utilisation de l'IA", ai_logs >= 1),
+        (
+            "crud",
+            "Quatre verbes",
+            "Terminer le quiz CRUD et la première route (B1, B2)",
+            {"bdd-crud-http", "bdd-premiere-route"} <= done,
+        ),
+        (
+            "sql",
+            "Premières requêtes",
+            "Terminer les exercices SQL S1 à S5",
+            {
+                "sql-creer-base",
+                "sql-inserer",
+                "sql-lire-trier",
+                "sql-lire-trier-bonus",
+                "sql-modifier-supprimer",
+            }
+            <= done,
+        ),
+        (
+            "gameshelf",
+            "GameShelf",
+            "Terminer tout le module 4 (Backend et BDD)",
+            {e["slug"] for e in EXERCISES if e["module"] == "bdd"} <= done,
+        ),
     ]
     return [
         {"key": key, "label": label, "description": desc, "earned": bool(earned)}
@@ -182,6 +213,38 @@ def _skills(by_slug: dict[str, dict[str, ChecklistState]]) -> list[dict]:
             }
         )
     return skills
+
+
+def _modules(exercises: list[dict]) -> list[dict]:
+    stats = []
+    for module in MODULES:
+        items = [e for e in exercises if e["module"] == module["key"]]
+        stats.append(
+            {
+                "key": module["key"],
+                "code": module["code"],
+                "title": module["title"],
+                "done": sum(1 for e in items if e["status"] == "done"),
+                "total": len(items),
+                "percent": round(sum(e["percent"] for e in items) / len(items)) if items else 0,
+            }
+        )
+    return stats
+
+
+def current_module(exercises: list[dict]) -> str:
+    """Module de la dernière activité liée à un exercice ; sinon le premier module non terminé."""
+    last = (
+        Activity.query.filter(Activity.exercise_slug.isnot(None))
+        .order_by(Activity.created_at.desc(), Activity.id.desc())
+        .first()
+    )
+    if last and last.exercise_slug in EXERCISES_BY_SLUG:
+        return EXERCISES_BY_SLUG[last.exercise_slug]["module"]
+    for module in MODULES:
+        if any(e["module"] == module["key"] and e["status"] != "done" for e in exercises):
+            return module["key"]
+    return MODULES[0]["key"]
 
 
 def get_exercise_or_none(slug: str) -> dict | None:

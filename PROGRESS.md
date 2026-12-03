@@ -1,6 +1,6 @@
 # Avancement réel
 
-_Dernière mise à jour : 27/11/2026 — session 3 (refonte visuelle)._
+_Dernière mise à jour : 03/12/2026 — module 4 (Backend et BDD)._
 
 ## Fait et vérifié
 
@@ -18,6 +18,7 @@ _Dernière mise à jour : 27/11/2026 — session 3 (refonte visuelle)._
 | Tests frontend | 9 tests Vitest |
 | Docker (CI GitHub Actions, 02/12/2026) | Image construite, /health OK, interface et API servies, utilisateur non-root, données conservées après redémarrage |
 | Modes Guidé / Expert | Écran d'accueil, menu, aides, glossaire au survol, étapes d'exercice et Playground vérifiés dans le navigateur, sans erreur console |
+| Module 4 (Backend et BDD) | Tests Pytest (correction SQL, quiz, endpoints, aucune fuite de la référence) ; dans le navigateur : requête juste validée, mauvais tri et `UPDATE` sans `WHERE` signalés, quiz 4/5 expliqué, Mon espace et Modules sur M4, laboratoire en 375 px sans débordement, aucune erreur console |
 | `start.bat` sur un poste sans `.env` | `.env` créé, dépendances installées, interface compilée, `/health` 200, pages et API vérifiées |
 
 ## Non fait / limites connues
